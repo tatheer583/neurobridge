@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Large data files — raw EEG data must NOT be committed
+*.edf
+*.bdf
+*.set
+*.vhdr
+*.vmrk
+*.eeg
+datasets/raw/
+datasets/*.csv
+
+# Model artifacts
+models/checkpoints/
+*.h5
+*.pth
+*.onnx
+*.pkl
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node / frontend (communicator/frontend)
+node_modules/
+dist/
+build/
+
+# Experiment raw outputs
+experiments/results/raw/
+
+# Logs
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
