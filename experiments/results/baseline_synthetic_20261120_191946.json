@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-11-20T19:19:46",
+  "dataset": "synthetic (train=60, test=30)",
+  "config": {
+    "n_components": 4,
+    "target_sfreq": 64.0,
+    "n_reps": 15,
+    "seed": 0
+  },
+  "metrics": {
+    "single_trial_auc": 1.0,
+    "character_accuracy": 1.0,
+    "itr_bits_per_min": 9.847476123758064,
+    "n_reps": 15,
+    "n_train_epochs": 10800,
+    "n_test_epochs": 5400
+  },
+  "accuracy_vs_repetitions": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0
+  }
+}

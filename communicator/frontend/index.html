@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroBridge · P300 Speller</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>NeuroBridge <span>P300 Speller</span></h1>
+    <div id="status" class="status">loading…</div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div id="grid" class="grid" aria-label="6 by 6 character matrix"></div>
+      <p class="hint">Click a cell to choose the target character, then run the flashes.</p>
+    </section>
+
+    <aside class="panel">
+      <label class="field">
+        <span>Target character</span>
+        <input id="target" value="R" maxlength="1" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Repetitions: <b id="repsVal">5</b></span>
+        <input id="reps" type="range" min="1" max="15" value="5" />
+      </label>
+
+      <label class="field">
+        <span>Noise: <b id="noiseVal">0.5</b></span>
+        <input id="noise" type="range" min="0" max="2" step="0.1" value="0.5" />
+      </label>
+
+      <button id="run" class="run">Start spelling</button>
+
+      <div class="output">
+        <div>Target: <strong id="targetOut">R</strong></div>
+        <div>Predicted: <strong id="pred">—</strong></div>
+        <div id="verdict" class="verdict"></div>
+      </div>
+
+      <div id="log" class="log"></div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
