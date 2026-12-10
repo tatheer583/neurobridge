@@ -1,1 +1,5 @@
-"""BCI paradigm implementations (P300, SSVEP, Motor Imagery)."""
+"""Paradigm layer: P300, SSVEP, and motor imagery."""
+
+from . import p300
+
+__all__ = ["p300"]
