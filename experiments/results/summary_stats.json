@@ -1,0 +1,42 @@
+{
+  "H1_mi_causal_oea_vs_none_bal_acc": {
+    "n_subjects": 9,
+    "mean_a": 0.28877314814814814,
+    "mean_b": 0.33641975308641975,
+    "mean_delta": 0.04764660493827159,
+    "ci95_low": 0.024305555555555542,
+    "ci95_high": 0.0680941358024691,
+    "p_value": 0.01171875,
+    "rank_biserial_r": 0.9111111111111111
+  },
+  "H2_als_eegnet_ece_raw_vs_cal": {
+    "n_subjects": 8,
+    "mean_a": 0.04683483736814148,
+    "mean_b": 0.02993946239057775,
+    "mean_delta": -0.01689537497756373,
+    "ci95_low": -0.02839665634646069,
+    "ci95_high": -0.004862086425041346,
+    "p_value": 0.078125,
+    "rank_biserial_r": -0.7222222222222222
+  },
+  "H3_oov_cer_naive_vs_neurobridge": {
+    "n_subjects": 8,
+    "mean_a": 0.43287037037037035,
+    "mean_b": 0.3032407407407407,
+    "mean_delta": -0.12962962962962965,
+    "ci95_low": -0.16435185185185186,
+    "ci95_high": -0.09027777777777778,
+    "p_value": 0.0078125,
+    "rank_biserial_r": -1.0
+  },
+  "H3_oov_overcorrection_naive_vs_neurobridge": {
+    "n_subjects": 8,
+    "mean_a": 0.16435185185185183,
+    "mean_b": 0.016203703703703703,
+    "mean_delta": -0.14814814814814814,
+    "ci95_low": -0.18055555555555552,
+    "ci95_high": -0.11805555555555555,
+    "p_value": 0.0078125,
+    "rank_biserial_r": -1.0
+  }
+}

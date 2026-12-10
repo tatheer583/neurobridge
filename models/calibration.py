@@ -1,0 +1,127 @@
+"""Posterior probability calibration and uncertainty metrics for BCI decoders."""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.optimize import minimize_scalar
+from scipy.special import log_softmax, softmax
+
+
+def negative_log_likelihood(logits: np.ndarray, y_true: np.ndarray) -> float:
+    """Compute mean categorical cross-entropy (NLL) from logits."""
+    logits = np.asarray(logits, dtype=np.float64)
+    y_true = np.asarray(y_true, dtype=np.int64)
+    log_p = log_softmax(logits, axis=-1)
+    return float(-np.mean(log_p[np.arange(len(y_true)), y_true]))
+
+
+def brier_score(probs: np.ndarray, y_true: np.ndarray) -> float:
+    """Compute multi-class Brier score (mean squared probability error)."""
+    probs = np.asarray(probs, dtype=np.float64)
+    y_true = np.asarray(y_true, dtype=np.int64)
+    n_classes = probs.shape[1]
+    one_hot = np.eye(n_classes, dtype=np.float64)[y_true]
+    return float(np.mean(np.sum((probs - one_hot) ** 2, axis=1)))
+
+
+def expected_calibration_error(
+    probs: np.ndarray,
+    y_true: np.ndarray,
+    n_bins: int = 15,
+    adaptive: bool = True,
+) -> float:
+    """Compute Expected Calibration Error (ECE) using adaptive quantile or uniform bins."""
+    probs = np.asarray(probs, dtype=np.float64)
+    y_true = np.asarray(y_true, dtype=np.int64)
+    confidences = np.max(probs, axis=1)
+    predictions = np.argmax(probs, axis=1)
+    correctness = (predictions == y_true).astype(np.float64)
+
+    n = len(y_true)
+    if n == 0:
+        return 0.0
+
+    if adaptive:
+        quantiles = np.linspace(0.0, 1.0, n_bins + 1)
+        edges = np.quantile(confidences, quantiles)
+        edges[0] = -1e-9
+        edges[-1] = 1.0 + 1e-9
+    else:
+        edges = np.linspace(0.0, 1.0, n_bins + 1)
+        edges[0] = -1e-9
+        edges[-1] = 1.0 + 1e-9
+
+    ece = 0.0
+    for i in range(n_bins):
+        mask = (confidences > edges[i]) & (confidences <= edges[i + 1])
+        count = int(np.sum(mask))
+        if count == 0:
+            continue
+        acc_bin = float(np.mean(correctness[mask]))
+        conf_bin = float(np.mean(confidences[mask]))
+        ece += (count / float(n)) * abs(acc_bin - conf_bin)
+    return float(ece)
+
+
+def reliability_diagram_bins(
+    probs: np.ndarray,
+    y_true: np.ndarray,
+    n_bins: int = 10,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return ``(bin_confidences, bin_accuracies, bin_counts)`` for reliability plots."""
+    probs = np.asarray(probs, dtype=np.float64)
+    y_true = np.asarray(y_true, dtype=np.int64)
+    conf = np.max(probs, axis=1)
+    corr = (np.argmax(probs, axis=1) == y_true).astype(np.float64)
+
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    confs, accs, counts = [], [], []
+    for i in range(n_bins):
+        if i == 0:
+            mask = (conf >= edges[i]) & (conf <= edges[i + 1])
+        else:
+            mask = (conf > edges[i]) & (conf <= edges[i + 1])
+        c = int(np.sum(mask))
+        counts.append(c)
+        if c > 0:
+            confs.append(float(np.mean(conf[mask])))
+            accs.append(float(np.mean(corr[mask])))
+        else:
+            confs.append(0.5 * (edges[i] + edges[i + 1]))
+            accs.append(np.nan)
+    return np.array(confs), np.array(accs), np.array(counts)
+
+
+class TemperatureScaler:
+    """Post-hoc / online-adaptable temperature scaling calibrator (Guo et al., 2017).
+
+    Scales model logits by ``1 / temperature`` to minimize NLL without altering argmax
+    accuracy while dramatically reducing overconfidence prior to Bayesian Dynamic Stopping.
+    """
+
+    def __init__(self, temperature: float = 1.0, bounds: tuple[float, float] = (0.1, 10.0)) -> None:
+        self.temperature = float(temperature)
+        self.bounds = bounds
+
+    def fit(self, val_logits: np.ndarray, val_y: np.ndarray) -> TemperatureScaler:
+        logits = np.asarray(val_logits, dtype=np.float64)
+        y = np.asarray(val_y, dtype=np.int64)
+
+        def loss(tau: float) -> float:
+            return negative_log_likelihood(logits / tau, y)
+
+        res = minimize_scalar(loss, bounds=self.bounds, method="bounded")
+        self.temperature = float(np.clip(res.x, self.bounds[0], self.bounds[1]))
+        return self
+
+    def predict_proba(self, logits: np.ndarray) -> np.ndarray:
+        scaled = np.asarray(logits, dtype=np.float64) / self.temperature
+        return softmax(scaled, axis=-1)
+
+    def predict_log_proba(self, logits: np.ndarray) -> np.ndarray:
+        scaled = np.asarray(logits, dtype=np.float64) / self.temperature
+        return log_softmax(scaled, axis=-1)
+
+    def entropy(self, probs: np.ndarray) -> np.ndarray:
+        p = np.clip(np.asarray(probs, dtype=np.float64), 1e-12, 1.0)
+        return -np.sum(p * np.log(p), axis=-1)

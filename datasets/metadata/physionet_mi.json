@@ -1,0 +1,21 @@
+{
+  "dataset_id": "physionet_mi",
+  "name": "PhysioNet EEG Motor Movement/Imagery Database (EEGMMIDB)",
+  "platform": "PhysioNet (MIT LCP)",
+  "moabb_class": "PhysionetMI",
+  "paradigm": "motor_imagery",
+  "population": "healthy",
+  "n_subjects": 109,
+  "n_sessions": 1,
+  "sampling_rate_hz": 160,
+  "mains_freq_hz": 60,
+  "n_eeg_channels": 64,
+  "classes": ["left_hand", "right_hand", "hands", "feet", "rest"],
+  "estimated_size_mb": 1900,
+  "starter_recommended": false,
+  "storage_note": "Full 109-subject cohort is ~1.9 GB (~18 MB/subject). Use --subjects 1-6 for fast multi-platform training.",
+  "citation": "Schalk, G., McFarland, D. J., Hinterberger, T., Birbaumer, N., & Wolpaw, J. R. (2004). BCI2000: a general-purpose brain-computer interface (BCI) system. IEEE TBME, 51(6), 1034-1043; Goldberger et al. (2000) PhysioNet.",
+  "doi": "10.13026/C28G6P",
+  "license": "Open Data Commons Attribution License v1.0 (ODC-By)",
+  "role": "Large-scale 64-channel PhysioNet Motor Imagery cross-subject & low-channel ablation cohort"
+}

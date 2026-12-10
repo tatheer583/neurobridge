@@ -1,0 +1,22 @@
+{
+  "dataset_id": "nakanishi2015_ssvep",
+  "name": "Nakanishi 2015 12-Target JFPM SSVEP",
+  "platform": "NEMAR / GitHub (UCSD)",
+  "moabb_class": "Nakanishi2015",
+  "paradigm": "ssvep",
+  "population": "healthy",
+  "n_subjects": 9,
+  "n_sessions": 1,
+  "sampling_rate_hz": 256,
+  "mains_freq_hz": 60,
+  "n_eeg_channels": 8,
+  "channels": ["PO7", "PO3", "POz", "PO4", "PO8", "O1", "Oz", "O2"],
+  "n_targets": 12,
+  "frequencies_hz": [9.25, 11.25, 13.25, 9.75, 11.75, 13.75, 10.25, 12.25, 14.25, 10.75, 12.75, 14.75],
+  "estimated_size_mb": 140,
+  "starter_recommended": true,
+  "citation": "Nakanishi, M., Wang, Y., Wang, Y.-T., & Jung, T.-P. (2015). A comparison study of canonical correlation analysis based methods for detecting steady-state visual evoked potentials. PLoS ONE, 10(10), e0140703.",
+  "doi": "10.1371/journal.pone.0140703",
+  "license": "Open Access (GitHub / NEMAR nm000118)",
+  "role": "Compact 8-channel occipital JFPM SSVEP starter benchmark (H2, H4)"
+}

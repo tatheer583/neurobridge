@@ -1,0 +1,23 @@
+{
+  "dataset_id": "bi2013a",
+  "name": "Brain Invaders 2013a Multi-Session P300",
+  "platform": "Zenodo / NEMAR",
+  "moabb_class": "BI2013a",
+  "paradigm": "p300",
+  "population": "healthy",
+  "n_subjects": 24,
+  "n_sessions": 8,
+  "sampling_rate_hz": 512,
+  "mains_freq_hz": 50,
+  "n_eeg_channels": 16,
+  "channels": ["Fp1", "Fp2", "F5", "AFz", "F6", "T7", "Cz", "T8", "P7", "P3", "Pz", "P4", "P8", "O1", "Oz", "O2"],
+  "reference": "left_earlobe",
+  "event_markers": {"Target": 1, "NonTarget": 2},
+  "estimated_size_mb": 20000,
+  "starter_recommended": false,
+  "storage_note": "Multi-session NEMAR archive is ~1.68 GB per subject (~20+ GB full cohort). Point NEUROBRIDGE_DATA_DIR to a larger drive (e.g., A:/neurobridge_data) and use --subjects 1-2.",
+  "citation": "Vaineau, E., Barachant, A., Andreev, A., Rodrigues, P. C., Bouchard, G., & Congedo, M. (2019). Brain Invaders Adaptive versus Non-Adaptive P300 Brain-Computer Interface dataset. arXiv:1904.09111.",
+  "doi": "10.5281/zenodo.2669187",
+  "license": "CC-BY 4.0",
+  "role": "Multi-session longitudinal drift & OTTA stability benchmark (H1, H2)"
+}

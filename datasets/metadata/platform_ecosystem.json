@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "platform": "Hugging Face Hub",
+  "collection_url": "https://huggingface.co/collections/NeuroTechX/eeg-foundation-models-6a443a79e9a158d702f2e8e1",
+  "pretrained_eeg_foundation_models": [
+    {
+      "model_id": "labram",
+      "repo_id": "braindecode/labram-pretrained",
+      "braindecode_class": "Labram",
+      "venue": "ICLR 2024 Spotlight",
+      "pretraining_hours": 2500,
+      "citation": "Jiang, W.-B., Zhao, L.-M., & Lu, B.-L. (2024). Large Brain Model for Learning Generic Representations with Tremendous EEG Data in BCI."
+    },
+    {
+      "model_id": "cbramod",
+      "repo_id": "braindecode/cbramod-pretrained",
+      "braindecode_class": "CBraMod",
+      "venue": "ICLR 2025",
+      "pretraining_hours": 9000,
+      "citation": "Wang, J., Zhao, S., Luo, Z., et al. (2025). CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding."
+    },
+    {
+      "model_id": "eegpt",
+      "repo_id": "braindecode/eegpt-pretrained",
+      "braindecode_class": "EEGPT",
+      "venue": "NeurIPS 2024",
+      "pretraining_hours": 3000,
+      "citation": "Wang, G., Liu, W., He, Y., et al. (2024). EEGPT: Pretrained Transformer for Universal and Reliable Representation of EEG Signals."
+    }
+  ],
+  "external_platform_connectors": {
+    "openneuro_bids": {
+      "protocol": "AWS S3 / openneuro-py / mne-bids",
+      "example_datasets": ["ds004362", "ds003810", "ds005815"],
+      "loader": "eeg.data.connectors.load_bids_subject"
+    },
+    "kaggle": {
+      "protocol": "kaggle CLI / local CSV-NumPy drop-in",
+      "example_competitions": ["grasp-and-lift-eeg-detection", "hms-harmful-brain-activity-classification"],
+      "loader": "eeg.data.connectors.load_local_eeg_file"
+    }
+  }
+}

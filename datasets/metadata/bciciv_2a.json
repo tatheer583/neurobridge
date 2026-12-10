@@ -1,0 +1,22 @@
+{
+  "dataset_id": "bciciv_2a",
+  "name": "BCI Competition IV Dataset 2a (BNCI 2014-001)",
+  "platform": "NEMAR / BCI Comp IV",
+  "moabb_class": "BNCI2014_001",
+  "paradigm": "motor_imagery",
+  "population": "healthy",
+  "n_subjects": 9,
+  "n_sessions": 2,
+  "sampling_rate_hz": 250,
+  "mains_freq_hz": 50,
+  "n_eeg_channels": 22,
+  "n_eog_channels": 3,
+  "classes": ["left_hand", "right_hand", "feet", "tongue"],
+  "reference": "left_mastoid",
+  "estimated_size_mb": 420,
+  "starter_recommended": true,
+  "citation": "Tangermann, M., Muller, K.-R., Aertsen, A., Birbaumer, N., Braun, C., Brunner, C., Leeb, R., Mehring, C., Miller, K. J., Muller-Putz, G. R., Nolte, G., Pfurtscheller, G., Preissl, H., Schalk, G., Schlogl, A., Vidaurre, C., Waldert, S., & Blankertz, B. (2012). Review of the BCI Competition IV. Frontiers in Neuroscience, 6, 55.",
+  "doi": "10.3389/fnins.2012.00055",
+  "license": "BNCI Horizon 2020 Open Access",
+  "role": "Classic 4-class Motor Imagery literature anchor (H1, H4)"
+}

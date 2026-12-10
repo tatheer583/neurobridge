@@ -1,0 +1,63 @@
+"""Unified NeuroBridge modern CLI (`neurobridge data | train | serve | status`)."""
+
+from __future__ import annotations
+
+import typer
+from rich.console import Console
+from rich.panel import Panel
+
+from eeg.data.download import app as data_app
+from eeg.data.registry import REPO_ROOT, get_data_dir, load_registry
+
+app = typer.Typer(
+    name="neurobridge",
+    help="NeuroBridge — Modular BCI Research, Multi-Platform Data & Brain-to-LLM Communicator CLI.",
+    no_args_is_help=True,
+)
+app.add_typer(data_app, name="data", help="List, download, and inspect multi-platform EEG datasets.")
+console = Console()
+
+
+@app.command("status")
+def status() -> None:
+    """Display environment health, cached datasets, trained checkpoints, and benchmark artifacts."""
+    data_dir = get_data_dir(create=False)
+    reg = load_registry()
+    ckpts = list((REPO_ROOT / "models" / "checkpoints").glob("*"))
+    results = list((REPO_ROOT / "experiments" / "results").glob("*"))
+    figs = list((REPO_ROOT / "experiments" / "reports" / "figures").glob("*.png"))
+
+    summary = (
+        f"[bold cyan]Repository:[/bold cyan] {REPO_ROOT}\n"
+        f"[bold cyan]Raw Data Cache:[/bold cyan] {data_dir}\n"
+        f"[bold cyan]Registered Datasets:[/bold cyan] {len(reg)} across NEMAR, BNCI, PhysioNet, Zenodo, GigaDB, Tsinghua, HF\n"
+        f"[bold cyan]Trained Checkpoints:[/bold cyan] {len(ckpts)} files\n"
+        f"[bold cyan]Benchmark Results:[/bold cyan] {len(results)} files | [bold cyan]Figures:[/bold cyan] {len(figs)} PNGs"
+    )
+    console.print(Panel(summary, title="NeuroBridge Platform Status", border_style="blue"))
+
+
+@app.command("train")
+def train_benchmarks(
+    epochs: int = typer.Option(12, "--epochs", "-e", help="Training epochs for PyTorch EEG models."),
+) -> None:
+    """Train and evaluate Riemannian, FBCCA, and PyTorch models across all cached datasets."""
+    from models.training.run_benchmarks import run_all_benchmarks
+
+    run_all_benchmarks(epochs_dl=epochs)
+
+
+@app.command("serve")
+def serve_dashboard(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host."),
+    port: int = typer.Option(8000, "--port", "-p", help="Bind port."),
+) -> None:
+    """Launch the NeuroBridge FastAPI + WebSocket Real-Time Communicator & Analytics Dashboard."""
+    import uvicorn
+
+    console.print(f"[bold green]Launching NeuroBridge Dashboard[/bold green] at http://{host}:{port}")
+    uvicorn.run("communicator.backend.server:app", host=host, port=port, reload=False)
+
+
+if __name__ == "__main__":
+    app()

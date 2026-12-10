@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "protocol": "EXP-02",
+  "description": "Dual text evaluation suites for testing speed (Suite A) and user agency / resistance to LLM dominance (Suite B).",
+  "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789_",
+  "suite_a_in_distribution_aac": [
+    "NEURAL NETWORKS AND DEEP LEARNING",
+    "PLEASE ADJUST MY PILLOW",
+    "I NEED WATER NOW",
+    "CALL THE NURSE PLEASE",
+    "TURN OFF THE LIGHT",
+    "I AM FEELING TIRED TODAY",
+    "PLEASE OPEN THE WINDOW",
+    "CAN WE TALK FOR A MINUTE",
+    "MY NECK HURTS A LITTLE",
+    "THANK YOU FOR YOUR HELP"
+  ],
+  "suite_b_oov_agency_stress": [
+    "DR ZYGMUNT",
+    "RILUZOLE 50MG",
+    "ROOM 4B9X",
+    "EDARAVONE IV",
+    "CALL KHALID",
+    "PIN 8394",
+    "BACLOFEN 10MG",
+    "WARD 7C2",
+    "EMAIL TATHEER",
+    "CODE QX7M9"
+  ]
+}

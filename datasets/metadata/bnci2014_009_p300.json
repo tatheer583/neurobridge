@@ -1,0 +1,21 @@
+{
+  "dataset_id": "bnci2014_009_p300",
+  "name": "BNCI 2014-009 Healthy P300 Speller",
+  "platform": "NEMAR / BNCI Horizon 2020",
+  "moabb_class": "BNCI2014_009",
+  "paradigm": "p300",
+  "population": "healthy",
+  "n_subjects": 10,
+  "n_sessions": 3,
+  "sampling_rate_hz": 256,
+  "mains_freq_hz": 50,
+  "n_eeg_channels": 16,
+  "channels": ["Fz", "FCz", "Cz", "CPz", "Pz", "Oz", "F3", "F4", "C3", "C4", "CP3", "CP4", "P3", "P4", "PO7", "PO8"],
+  "event_markers": {"Target": 1, "NonTarget": 2},
+  "estimated_size_mb": 120,
+  "starter_recommended": true,
+  "citation": "Arico, P., Aloise, F., Schettini, F., Salinari, S., Mattia, D., & Cincotti, F. (2014). Influence of P300 latency jitter on event related potential-based brain-computer interface performance. Journal of Neural Engineering, 11(3), 035008.",
+  "doi": "10.1088/1741-2560/11/3/035008",
+  "license": "CC-BY / BNCI Horizon 2020 Open Access",
+  "role": "Healthy P300 speller source cohort for Zero-Shot Healthy->ALS transfer onto als_p300 (H1, H2, H4)"
+}

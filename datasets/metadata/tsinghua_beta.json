@@ -1,0 +1,22 @@
+{
+  "dataset_id": "tsinghua_beta",
+  "name": "Tsinghua BETA 70-Subject QWERTY SSVEP Database",
+  "platform": "Tsinghua BCI Lab",
+  "moabb_class": null,
+  "source_url": "https://bci.med.tsinghua.edu.cn/download.html",
+  "paradigm": "ssvep",
+  "population": "healthy",
+  "n_subjects": 70,
+  "n_sessions": 1,
+  "sampling_rate_hz": 250,
+  "mains_freq_hz": 50,
+  "n_eeg_channels": 64,
+  "n_targets": 40,
+  "estimated_size_mb": 6500,
+  "starter_recommended": false,
+  "storage_note": "Requires manual download from Tsinghua BCI Lab portal into datasets/raw/tsinghua_beta/.",
+  "citation": "Liu, B., Huang, X., Wang, Y., Chen, X., & Gao, X. (2020). BETA: A Large Benchmark Database Toward SSVEP-BCI Application. Frontiers in Neuroscience, 14, 627.",
+  "doi": "10.3389/fnins.2020.00627",
+  "license": "Academic Research Open Access (Tsinghua BCI Lab)",
+  "role": "Realistic non-shielded 40-target QWERTY SSVEP communication stress test"
+}

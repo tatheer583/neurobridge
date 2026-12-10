@@ -23,6 +23,7 @@ models/checkpoints/
 *.pth
 *.onnx
 *.pkl
+*.joblib
 
 # Jupyter
 .ipynb_checkpoints/

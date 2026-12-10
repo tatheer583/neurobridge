@@ -1,0 +1,22 @@
+{
+  "dataset_id": "openbmi_ssvep",
+  "name": "OpenBMI (Lee 2019) 4-Target SSVEP",
+  "platform": "GigaDB (OpenBMI)",
+  "moabb_class": "Lee2019_SSVEP",
+  "paradigm": "ssvep",
+  "population": "healthy",
+  "n_subjects": 54,
+  "n_sessions": 2,
+  "sampling_rate_hz": 1000,
+  "mains_freq_hz": 60,
+  "n_eeg_channels": 62,
+  "n_emg_channels": 4,
+  "frequencies_hz": [5.45, 6.67, 8.57, 12.0],
+  "estimated_size_mb": 22000,
+  "starter_recommended": false,
+  "storage_note": "Full 54-subject cohort is large (~22 GB). Use --subjects or set NEUROBRIDGE_DATA_DIR to a high-capacity drive.",
+  "citation": "Lee, M.-H., Kwon, O.-Y., Kim, Y.-J., Kim, H.-K., Lee, Y.-E., Williamson, J., Fazli, S., & Lee, S.-W. (2019). EEG dataset and OpenBMI toolbox for three BCI paradigms: an investigation into BCI illiteracy. GigaScience, 8(5), giz002.",
+  "doi": "10.1093/gigascience/giz002",
+  "license": "CC0 / GigaDB Open Access",
+  "role": "Cross-paradigm comparison on the same 54 subjects as openbmi_erp and openbmi_mi"
+}

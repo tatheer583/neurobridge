@@ -1,0 +1,22 @@
+{
+  "dataset_id": "tsinghua_bench",
+  "name": "Tsinghua 40-Target JFPM SSVEP Benchmark (Wang 2016/2017)",
+  "platform": "Tsinghua BCI Lab / MOABB",
+  "moabb_class": "Wang2016",
+  "paradigm": "ssvep",
+  "population": "healthy",
+  "n_subjects": 34,
+  "n_sessions": 1,
+  "sampling_rate_hz": 250,
+  "mains_freq_hz": 50,
+  "n_eeg_channels": 64,
+  "n_targets": 40,
+  "frequency_range_hz": "8.0 to 15.8 Hz (0.2 Hz step, JFPM)",
+  "estimated_size_mb": 4200,
+  "starter_recommended": false,
+  "storage_note": "Full 35-subject cohort is ~4.2 GB. Use --subjects 1,2,3 for quick validation or point NEUROBRIDGE_DATA_DIR to a high-capacity drive.",
+  "citation": "Wang, Y., Chen, X., Gao, X., & Gao, S. (2017). A Benchmark Dataset for SSVEP-Based Brain-Computer Interfaces. IEEE TNSRE, 25(10), 1746-1752.",
+  "doi": "10.1109/TNSRE.2016.2627556",
+  "license": "Academic Research Open Access (Tsinghua BCI Lab)",
+  "role": "High-ITR 40-character SSVEP spelling benchmark (H2, H3)"
+}

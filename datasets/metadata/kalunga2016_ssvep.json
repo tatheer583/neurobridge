@@ -1,0 +1,21 @@
+{
+  "dataset_id": "kalunga2016_ssvep",
+  "name": "Kalunga 2016 Exoskeleton 8-Channel SSVEP",
+  "platform": "Zenodo / UVSQ",
+  "moabb_class": "Kalunga2016",
+  "paradigm": "ssvep",
+  "population": "healthy",
+  "n_subjects": 12,
+  "n_sessions": 1,
+  "sampling_rate_hz": 256,
+  "mains_freq_hz": 50,
+  "n_eeg_channels": 8,
+  "channels": ["Oz", "O1", "O2", "POz", "PO3", "PO4", "PO7", "PO8"],
+  "frequencies_hz": [13.0, 17.0, 21.0],
+  "estimated_size_mb": 160,
+  "starter_recommended": false,
+  "citation": "Kalunga, E. K., Chevallier, S., Barthelemy, Q., Djouani, K., Monacelli, E., & Hamam, Y. (2016). Online SSVEP-based BCI using Riemannian geometry. Neurocomputing, 191, 55-68.",
+  "doi": "10.1016/j.neucom.2016.01.007",
+  "license": "Open Access (Zenodo / MOABB)",
+  "role": "Zenodo-hosted 8-channel Riemannian SSVEP cross-platform validation cohort"
+}
