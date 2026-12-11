@@ -12,6 +12,8 @@ This directory contains the Phase 1 deep literature synthesis grounding NeuroBri
    Technical audit of core public datasets (`OpenBMI / Lee2019`, `BNCI2014_008` ALS P300, `BI2013a`, `BNCI2014_009`, `BNCI2014_001`, Tsinghua Benchmark & `BETA`), MOABB reproducibility lessons, common data-leakage traps (non-causal filtering, batch test-set alignment), and statistical validation standards.
 4. **[04 — Real-Time LSL Systems, Dynamic Stopping & LLM-Assisted AAC](04-realtime-systems-and-llm-aac.md)**
    Closed-loop MNE-LSL / `pylsl` streaming simulation, causal processing latency budgets, Bayesian Dynamic Stopping (BDS), probabilistic language model / LLM fusion, and the critical **posterior miscalibration & LLM-dominance failure mode** under zero-calibration EEG decoding.
+5. **[05 — Worldwide BCI Landscape, Industry Benchmarks, Governance & Global Positioning](05-global-bci-landscape-and-positioning.md)**
+   Global map of leading academic labs (North America, Europe, Asia-Pacific), invasive vs. non-invasive commercial leaders (Cognixion AXON-R, Synchron + Apple BCI HID, Neuralink, Tsinghua NEO), open-source platform comparison (BCI2000, OpenViBE, Timeflux, MEDUSA, MOABB), 2025–2026 global regulation & UNESCO neurorights alignment, global AAC equity gap, and international journal/award/grant targets.
 
 ## Synthesis Connections
 
