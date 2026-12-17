@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.special import softmax
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 
 def folds(n: int):
@@ -64,3 +65,9 @@ def summarize(truth, answers, used):
         correct_per_attempt=correct / n,
         mean_sequences=float(used.mean()),
     )
+
+
+def fit_source(records, train):
+    x = np.concatenate([records[i].features for i in train])
+    y = np.concatenate([records[i].targets for i in train])
+    return LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto").fit(x, y)
