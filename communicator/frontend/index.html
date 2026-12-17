@@ -170,6 +170,11 @@
       </h2>
       <p>Choose a target to simulate a noisy prediction. No EEG device is connected. Use the manual board for your own words.</p>
       <div id="textBuffer" role="status" class="buffer-box">_</div>
+      <div id="review" hidden>
+        <p id="candidate" role="status"></p>
+        <button onclick="resolveCandidate(true)">Add to draft</button>
+        <button onclick="resolveCandidate(false)">Discard</button>
+      </div>
       <div id="spellerGrid" class="speller-grid"></div>
       <div class="btn-row">
         <button onclick="runDemoPhrase('I_NEED_WATER')">Demo Suite A (AAC)</button>
@@ -255,7 +260,17 @@
   <script>
     const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789_".split("");
     let bufferText = "";
-    let ws = null;
+    let ws = null
+    let pending='', queue=[], busy=false, uncertain=false
+    const el=id=>document.getElementById(id)
+    function resolveCandidate(accept){
+      if(accept&&!busy) bufferText+=pending
+      pending=''
+      queue=[]
+      uncertain=false
+      el('review').hidden=true
+      el('textBuffer').textContent=bufferText||'_'
+    }
 
     function syncSliders() {
       document.getElementById("tauVal").textContent = Number(document.getElementById("tauSlider").value).toFixed(2);
@@ -295,18 +310,23 @@
         renderGrid(msg.all_posteriors, msg.selected_symbol);
         renderTopBars(msg.top_posteriors);
         if (msg.decision === "emit" && msg.selected_symbol) {
-          bufferText += msg.selected_symbol;
-          document.getElementById("textBuffer").textContent = bufferText;
+          busy=false
+          pending+=msg.selected_symbol
+          uncertain ||= !msg.threshold_met
+          if(queue.length) return streamTargetChar(queue.shift())
+          el('candidate').textContent=(uncertain?'Below threshold · Check carefully · ':'Review · ')+pending
+          el('review').hidden=false
         }
       };
       ws.onclose = () => setTimeout(connectWS, 1500);
     }
 
     function streamTargetChar(ch) {
-      if (!ws || ws.readyState !== 1) return;
+      if (busy || !el('review').hidden || !ws || ws.readyState !== 1) return
+      busy=true
       ws.send(JSON.stringify({
         intended_char: ch,
-        history: bufferText,
+        history: (bufferText+pending).slice(-3),
         temperature: Number(document.getElementById("tauSlider").value),
         lm_alpha_max: Number(document.getElementById("alphaSlider").value),
         snr_scale: Number(document.getElementById("snrSlider").value),
@@ -339,12 +359,10 @@
       document.getElementById('textBuffer').textContent=bufferText||'_'
     }
 
-    async function runDemoPhrase(phrase) {
-      clearBuffer();
-      for (const ch of phrase) {
-        streamTargetChar(ch);
-        await new Promise(r => setTimeout(r, 1450));
-      }
+    function runDemoPhrase(phrase) {
+      if(busy||pending||ws?.readyState!==1) return
+      queue=Array.from(phrase)
+      streamTargetChar(queue.shift())
     }
 
     async function loadDashboardData() {
