@@ -74,3 +74,16 @@ def test_posterior_invariants():
     np.testing.assert_allclose(posteriors(codes[:, :2], scores[:, :2]), p[:, :2])
     np.testing.assert_allclose(posteriors(codes[:, :, ::-1], scores[:, :, ::-1]), p)
     np.testing.assert_allclose(p.sum(axis=-1), 1)
+
+
+def test_stop_decisions():
+    from models.evaluation.replay import decisions, summarize
+
+    p = np.array([[[0.99, 0.01], [0.1, 0.9], [0.99, 0.01]], [[0.99, 0.01], [0.6, 0.4], [0.5, 0.5]]])
+    a, k = decisions(p, 3, 0.85, True)
+    assert a.tolist() == [1, -1] and k.tolist() == [2, 3]
+    assert decisions(p, 3, 0.85)[0].tolist() == [1, 0]
+    stats = summarize(np.array([1, 0]), a, k)
+    assert stats["coverage"] == stats["correct_per_attempt"] == 0.5
+    assert stats["mean_sequences"] == 2.5
+    assert summarize(np.array([1, 0]), *decisions(p, 3, 1, True))["error_if_answered"] is None
