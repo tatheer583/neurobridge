@@ -160,6 +160,9 @@
       button{min-height:44px}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}.cell:hover{transform:none}}
+  #compare div{display:grid;grid-template-columns:12rem 1fr 16rem;gap:.8rem;align-items:center;margin-top:1rem}
+    progress{accent-color:#38bdf8;width:100%;min-width:0}
+    @media(max-width:820px){#compare div{grid-template-columns:1fr;gap:.2rem}}
   </style>
 </head>
 <body>
@@ -229,6 +232,15 @@
       <div id="topBars"></div>
     </section>
 
+    <section class="card full-span">
+      <h2>
+        <span>EXP-04 · Personal calibration</span>
+      </h2>
+      <p>Last 20 selections per person from the same eight recordings used in EXP-03. Setup excludes breaks and feedback.</p>
+      <label>Repetitions per test selection<select id="budget"><option>10</option><option>5</option></select></label>
+      <div id="compare" aria-live="polite"></div>
+      <p>Each row shows how many people improved, tied or did worse compared with the population model. These are same-session results.</p>
+    </section>
     <section class="card full-span">
       <h2>
         <span>EXP-03 · Recorded position replay</span>
@@ -448,6 +460,28 @@
       }
     }
 
+    async function loadSetup(){
+      const rows=await fetch('/api/personalization').then(r=>r.json())
+      function compare(){
+        const box=el('compare')
+        box.replaceChildren()
+        for(const row of rows.filter(r=>r.sequences===Number(el('budget').value))){
+          const item=document.createElement('div')
+          const label=document.createElement('strong')
+          label.textContent=row.method+' · '+row.stimulus_seconds/60+' min'
+          const gauge=document.createElement('progress')
+          gauge.value=row.correct
+          gauge.max=row.attempts
+          gauge.setAttribute('aria-label',label.textContent)
+          item.append(label,gauge,row.correct+'/'+row.attempts+' ('+(100*row.accuracy).toFixed(1)+'%) · '+[row.improved,row.tied,row.worse].join(' / '))
+          box.append(item)
+        }
+        if(!box.children.length) box.textContent='No comparison available'
+      }
+      el('budget').onchange=compare
+      compare()
+    }
+    loadSetup().catch(()=>el('compare').textContent='Comparison unavailable')
     async function loadReplay(){
       const data=await fetch('/api/replay').then(r=>r.json())
       const names={fixed_1:'Fixed 1',fixed_3:'Fixed 3',fixed_5:'Fixed 5',fixed_10:'Fixed 10',force:'Stop or force',decline:'Stop or decline'}
