@@ -54,6 +54,10 @@ button[aria-pressed="true"]{border:3px solid var(--teal)}
   #phrases button{color:black!important;background:white!important;border:2px solid black!important;box-shadow:none;break-inside:avoid}
   body,#quick{background:white!important;color:black!important}
 }
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.contrast .grid button:nth-child(-n+3){background:black;color:white;border-color:white}
+#letters,#print{margin-block-start:1rem}
+@media print{dialog,#display[open]{display:none!important}}
 </style>
 </head>
 <body>
@@ -88,6 +92,7 @@ button[aria-pressed="true"]{border:3px solid var(--teal)}
 <label><span id="interval">Seconds per item</span> <select id="pace">
 <option>1</option><option selected>1.6</option><option>2.5</option><option>4</option><option>6</option>
 </select></label>
+<span id="scanLabel" class="sr" role="status"></span>
 <span id="hint">Space selects the outlined item. Escape stops scanning.</span></div>
 <button id="letters" aria-pressed="false">Show keyboard</button>
 <h2 id="quick">Quick phrases</h2>
@@ -214,6 +219,7 @@ function stopScan(){
   timer=null
   current?.classList.remove('scanning')
   current=null
+  $('scanLabel').textContent=''
   $('scan').setAttribute('aria-pressed','false')
   $('scan').textContent=$('lang').value==='ur'?labels.scan:originals.scan
 }
@@ -222,6 +228,7 @@ function advance(){
   const next=(options.indexOf(current)+1)%options.length
   current?.classList.remove('scanning')
   current=options[next]
+  $('scanLabel').textContent=current.textContent
   current.classList.add('scanning')
   current.scrollIntoView({block:'nearest'})
 }
