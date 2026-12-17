@@ -114,6 +114,14 @@ def api_datasets() -> dict[str, Any]:
     }
 
 
+@app.get("/api/replay")
+def replay_summary():
+    path = RESULTS_DIR / "exp03_ordered.csv"
+    if not path.exists():
+        return []
+    return json.loads(pd.read_csv(path).to_json(orient="records"))
+
+
 @app.get("/api/benchmarks")
 def api_benchmarks() -> JSONResponse:
     exp1_path = RESULTS_DIR / "exp01_cross_subject_benchmark.csv"
