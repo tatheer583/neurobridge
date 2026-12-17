@@ -41,3 +41,15 @@ def test_row_first():
     labels[0, 1, 0] = 1
     with pytest.raises(ValueError, match="constant"):
         target_positions(codes, labels)
+
+
+def test_response_cutoff():
+    from eeg.data.bnci008 import flash_features
+
+    x = np.random.default_rng(6).normal(size=(500, 8))
+    starts = np.array([0, 64])
+    before = flash_features(x, starts)
+    x[256:] += 1000
+    np.testing.assert_array_equal(before, flash_features(x, starts))
+    with pytest.raises(ValueError, match="truncated"):
+        flash_features(x[:255], starts)
