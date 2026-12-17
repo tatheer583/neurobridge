@@ -1,0 +1,35 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from communicator.backend.server import app
+
+client = TestClient(app)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"intended_char": "0"},
+        {"intended_char": "AB"},
+        {"temperature": 0},
+        {"history": "X" * 2049},
+        {"policy": "other"},
+        {"max_sequences": 500},
+    ],
+)
+def test_invalid_trial(payload):
+    assert client.post("/api/simulate-trial", json=payload).status_code == 422
+
+
+def test_socket():
+    payload = dict(seed=37, intended_char=" ", max_sequences=1)
+    http = client.post("/api/simulate-trial", json=payload).json()
+    with client.websocket_connect("/ws/speller") as ws:
+        for msg in ("{", "null", '{"intended_char":"0"}'):
+            ws.send_text(msg)
+            assert ws.receive_json()["decision"] == "error"
+        ws.send_json(payload)
+        frame = ws.receive_json()
+        assert frame["selected_symbol"] == http["emitted"]
+        assert max(frame["all_posteriors"]) == http["max_posterior"]
+        assert frame["threshold_met"] == http["threshold_met"]
