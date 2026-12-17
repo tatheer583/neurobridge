@@ -286,7 +286,8 @@ def evaluate_communicator_suite(
     seed: int = 42,
 ) -> dict[str, float]:
     """Run closed-loop character-by-character speller replay over an entire sentence suite."""
-    rng = np.random.default_rng(seed)
+    if not sentences:
+        raise ValueError("Expected one or more prompts")
     total_chars = 0
     correct_chars = 0
     overcorrections = 0
@@ -296,10 +297,11 @@ def evaluate_communicator_suite(
     total_edit_dist = 0
     compute_ms_list: list[float] = []
 
-    for sent in sentences:
+    for sentence_id, sent in enumerate(sentences):
         norm = matrix_text(sent)
         typed_history = ""
-        for ch in norm:
+        for position, ch in enumerate(norm):
+            rng = np.random.default_rng([seed, sentence_id, position])
             res = simulate_speller_trial(
                 intended_char=ch,
                 history=typed_history,
