@@ -55,6 +55,8 @@ class TrialRequest(BaseModel):
     snr_scale: float = Field(default=1.6, ge=0, le=5)
     max_sequences: int = Field(default=5, ge=1, le=15, strict=True)
 
+    seed: int | None = Field(default=None, ge=0, le=2**32 - 1, strict=True)
+
     @field_validator("intended_char")
     @classmethod
     def target(cls, value):
@@ -176,15 +178,18 @@ def api_simulate_trial(req: TrialRequest) -> dict[str, Any]:
         if req.policy in ("cal_bds_eeg", "neurobridge_cal_bounded_lm", "fixed_5seq_eeg")
         else 1.0,
     )
-    rng = np.random.default_rng()
-    return simulate_speller_trial(
-        intended_char=ch,
-        history=req.history,
-        target_logits_pool=t_pool,
-        nontarget_logits_pool=nt_pool,
-        policy=pol,
-        lm=_LM,
-        rng=rng,
+    rng = np.random.default_rng(req.seed)
+    return dict(
+        source="synthetic",
+        **simulate_speller_trial(
+            intended_char=ch,
+            history=req.history,
+            target_logits_pool=t_pool,
+            nontarget_logits_pool=nt_pool,
+            policy=pol,
+            lm=_LM,
+            rng=rng,
+        ),
     )
 
 
