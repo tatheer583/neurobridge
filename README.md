@@ -1,110 +1,59 @@
-# NeuroBridge 🧠
+# NeuroBridge
 
-A modular, causality-enforced brain–computer interface (BCI) research, multi-platform benchmarking, and real-time Brain-to-LLM communication platform.
+NeuroBridge is an open research project for accessible communication and EEG-based spelling. It includes a **standalone English and Urdu communication board**, a synthetic P300 simulator and reproducible offline experiments on recorded EEG.
 
-NeuroBridge unifies multi-platform EEG dataset ingestion (**NEMAR, BNCI Horizon 2020, PhysioNet, Zenodo, GigaDB/OpenBMI, Tsinghua, OpenNeuro BIDS, Hugging Face Hub, Kaggle**), hardware-parity `MNE-LSL` streaming, strictly causal preprocessing and Online Euclidean Alignment (`OEA`), classical/Riemannian/deep/foundation decoders, **Temperature-Calibrated Bayesian Dynamic Stopping (BDS)**, and **agency-preserving Brain-to-LLM AAC communication**.
+**Research prototype.** The board uses manual input. The simulator generates scores. Neither connects to a headset, alerts a caregiver or provides a clinically validated communication service.
 
-The first fully implemented path is an **end-to-end P300 speller**: EEG
-preprocessing → epoch extraction → xDAWN + LDA decoding → row/column character
-decision → browser communicator.
+## Try it
 
-## Status
+Open [the offline board](communicator/frontend/board.html) from a local copy in a browser. No installation or internet connection is required for the board. Use phrases, typing or switch scanning. Show a message in large print or request a device-local voice. See the [access and privacy guide](communicator/README.md).
 
-| Layer | What exists |
-| --- | --- |
-| `research/` | Literature review, research gap, hypotheses |
-| `datasets/` | Rules + metadata layout (raw data stays local) |
-| `eeg/` | Filtering, resampling, epoching, synthetic generator, BCI-III loader |
-| `paradigms/p300/` | 6×6 matrix, stimulus sequence, character decoding |
-| `models/` | xDAWN + LDA decoder, metrics (AUC, char accuracy, ITR) |
-| `experiments/` | End-to-end baseline runner + saved results |
-| `communicator/` | FastAPI backend + browser speller UI (demo mode) |
-| `tests/` | 7 unit/integration tests (all passing) |
+For the research dashboard, run these commands in the repository root using Python 3.11 and uv.
 
-Still hardware-dependent / planned: live acquisition, SSVEP & motor imagery,
-EEGNet, LLM post-correction, cross-dataset validation.
-
-## Quickstart
-
-```powershell
-# from the repo root
-.venv\Scripts\Activate.ps1          # venv already created; or: python -m venv .venv
-pip install -r requirements.txt
-
-# run the tests
-python -m pytest tests -q
-
-# end-to-end baseline on synthetic data (no dataset needed)
-python experiments/run_baseline.py --dataset synthetic --n-train 60 --n-test 30
-
-# launch the communicator (opens at http://127.0.0.1:8000)
-uvicorn communicator.backend.app:app --port 8000
+```sh
+uv sync --locked --extra dev
+uv run neurobridge serve
 ```
 
-### Using a real dataset
+Open [the dashboard](http://127.0.0.1:8000/) to compare results and try simulated predictions. The local character n-gram suggests symbols. You decide whether to keep them.
 
-Download **BCI Competition III Data Set II** (Wadsworth P300) from
-<https://www.bbci.de/competition/iii/> (registration required) and run:
+## What the recordings show
 
-```powershell
-python experiments/run_baseline.py --dataset bci3ds2 `
-  --train-file data\Subject_A_Train.mat --test-file data\Subject_A_Test.mat
+| Experiment | Result | Interpretation |
+| --- | --- | --- |
+| [EXP-03 · Ordered replay](experiments/reports/ordered-replay.md) | 220/280 correct with ten sequences. Temperature-based early stopping reached 210/280 using 6.79 sequences on average. | Earlier stopping reduced repetitions and increased errors. Declining uncertain trials also lost correct choices. |
+| [EXP-04 · Personal calibration](experiments/reports/personalization.md) | At ten repetitions the population model recovered 125/160 positions. After 15 personal calibration selections the blend recovered 152/160 and personal LDA recovered 153/160. | Personal setup costs at least 7½ minutes of stimulus intervals. The benefit has only been tested within the same session. |
+
+Both analyses use the same eight [BNCI 2014-008 recordings](https://doi.org/10.3389/fnhum.2013.00732). The second evaluation uses the final 20 selections per person. These are cued row-and-column matches. No participant used this software to communicate. There is no independent clinical evaluation.
+
+Read the [research synthesis and comparison with existing systems](research/communication-evidence.md), [evaluation worksheet](docs/communication-study.md) and [safety notes](docs/safety.md).
+
+## Reproduce the studies
+
+The two analysis commands read the local cache and never initiate downloads. If the cache is empty, review the dataset terms and use the first command to obtain all eight files. Set `NEUROBRIDGE_DATA_DIR` to change the default `datasets/raw` location. Keep raw recordings and identifiers out of Git.
+
+```sh
+uv run neurobridge data download --dataset als_p300
+uv run neurobridge replay --output replay.csv
+uv run neurobridge personalize --output personal.csv
 ```
 
-Raw EEG files are git-ignored — never commit them.
+Use fresh output paths, or omit `--output` for terminal results only. Compare with [EXP-03 CSV](experiments/results/exp03_ordered.csv) and [EXP-04 CSV](experiments/results/exp04_personalization.csv). Protocols describe the [disjoint person splits](research/experiment-protocols/03-ordered-replay.md) and [chronological personal setup](research/experiment-protocols/04-personalization.md).
 
-## Project Structure
+## Other research paths
 
-```
-neurobridge/
-├── research/          # Literature review, research gap, hypotheses (H1-H4), protocols (EXP-01/02)
-├── datasets/          # Dataset rules + multi-platform JSON sidecars (raw EEG stays git-ignored)
-├── eeg/               # Multi-platform CLI & connectors, MNE-LSL replay, causal filters & OEA, quality gate
-├── paradigms/         # Unified causal epoch loaders across P300, SSVEP, and Motor Imagery
-├── models/            # Riemannian/FBCCA baselines, PyTorch Braindecode trainers, calibration, stats
-├── communicator/      # BDS + bounded LM engine, FastAPI/WebSocket server, interactive Web UI
-├── experiments/       # Subject-level CSVs, Wilcoxon stats JSON, publication PNGs, benchmark report
-├── hardware/          # Acquisition setup and device LSL integration
-├── docs/              # Architecture, typed data contracts, safety, roadmap
-└── tests/             # Causality proofs, calibration, agency, and API tests
-```
+- `uv run neurobridge data list` shows registered datasets. Availability, licensing and hardware requirements vary.
+- `uv run python experiments/run_baseline.py --dataset synthetic --n-train 60 --n-test 30` runs the synthetic xDAWN + LDA baseline.
+- `uv run neurobridge train --epochs 12` runs the larger benchmark pipeline and can replace generated EXP-01/02 reports and checkpoints. Review the [historical run and limitations](experiments/reports/benchmark_report.md) first.
+- [Architecture](docs/architecture.md), [literature review](research/literature-review/README.md) and [roadmap](docs/roadmap.md) describe additional research directions.
 
-## Quick Setup & Modern CLI (Python 3.11 + `uv`)
+## Check the code
 
-```bash
-git clone https://github.com/tatheer583/neurobridge.git
-cd neurobridge
-cp .env.example .env
-
-# 1. Install core BCI, Riemannian, PyTorch/Braindecode, FastAPI, and dev tools
-uv sync --extra dev
-
-# 2. List all registered datasets across NEMAR, BNCI, PhysioNet, Zenodo, GigaDB, Tsinghua & HF
-uv run neurobridge data list
-
-# 3. Collect curated real EEG cohorts across 5 public platforms (~1.27 GB total)
-uv run neurobridge data download --multi-platform
-
-# 4. Train & benchmark decoders across P300 (Clinical ALS + Healthy), Motor Imagery, and SSVEP
-uv run neurobridge train --epochs 12
-
-# 5. Launch the live FastAPI + WebSocket Communicator & Analytics Dashboard
-uv run neurobridge serve --port 8000
-
-# 6. Run Ruff lint & strict causality/API test suite
+```sh
 uv run ruff check eeg paradigms models communicator tests
 uv run pytest
 ```
 
-## Documentation
+The [Chrome interaction check](communicator/README.md#browser-integration-test) is optional. It runs separately from pytest.
 
-- [Literature Review](research/literature-review/README.md)
-- [Research Gap](research/research-gap.md) & [Hypotheses](research/hypotheses.md)
-- [Experiment Protocols (`EXP-01` & `EXP-02`)](research/experiment-protocols/protocol-01-offline-cross-subject-benchmark.md)
-- [Empirical Benchmark Report](experiments/reports/benchmark_report.md)
-- [Architecture & Data Contracts](docs/architecture.md)
-- [Safety](docs/safety.md) & [Roadmap](docs/roadmap.md)
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+Code is distributed under the [MIT license](LICENSE). Dataset terms apply separately.
