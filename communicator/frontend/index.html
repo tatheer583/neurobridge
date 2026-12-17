@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeuroBridge — Real-Time Brain-to-LLM BCI Communicator</title>
+  <title>NeuroBridge — P300 research simulator</title>
   <style>
     :root {
       --bg: #070b14;
@@ -154,7 +154,7 @@
   <header>
     <div class="brand">
       <h1>NeuroBridge</h1>
-      <span class="pill">Causal OEA • Calibrated BDS • Bounded Brain-to-LLM</span>
+      <span class="pill">Synthetic EEG · Local n-gram · Research only</span>
     </div>
     <a href="/board" style="color:var(--accent);font-weight:700">Open communication board ↗</a>
     <div id="healthStatus" class="pill">Connecting…</div>
@@ -163,9 +163,10 @@
   <main>
     <section class="card">
       <h2>
-        <span>6×6 P300 Live Bayesian Dynamic Stopping Speller</span>
+        <span>6×6 P300 simulator</span>
         <span id="seqBadge" class="pill">Ready</span>
       </h2>
+      <p>Choose a target to simulate a noisy prediction. No EEG device is connected. Use the manual board for your own words.</p>
       <div id="textBuffer" class="buffer-box">I_NEED_WATER</div>
       <div id="spellerGrid" class="speller-grid"></div>
       <div class="btn-row">
@@ -194,7 +195,7 @@
         <label>
           Fusion Policy
           <select id="boundedSelect">
-            <option value="true" selected>NeuroBridge Bounded Decay (Agency-Safe)</option>
+            <option value="true" selected>Decaying language weight</option>
             <option value="false">Naive Unbounded LM Fusion</option>
           </select>
         </label>
@@ -206,7 +207,7 @@
         <div class="metric"><div class="k">Active τ</div><div id="mTau" class="v">—</div></div>
       </div>
 
-      <h2 style="margin-top:18px;"><span>Top-5 Live Symbol Posteriors</span></h2>
+      <h2 style="margin-top:18px;"><span>Top 5 simulated probabilities</span></h2>
       <div id="topBars"></div>
     </section>
 
@@ -235,7 +236,7 @@
           <thead>
             <tr>
               <th>Source Model</th><th>Policy</th><th>Suite</th><th>Char Acc</th><th>CER</th>
-              <th>LLM Overcorr</th><th>Mean Seq</th><th>Utility (bpm)</th><th>Wolpaw ITR</th><th>Net WPM</th>
+              <th>LM Overcorr</th><th>Mean Seq</th><th>Utility (bpm)</th><th>Wolpaw ITR</th><th>Net WPM</th>
             </tr>
           </thead>
           <tbody></tbody>

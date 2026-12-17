@@ -31,7 +31,7 @@ CHECKPOINT_DIR = REPO_ROOT / "models" / "checkpoints"
 app = FastAPI(
     title="NeuroBridge Real-Time BCI Communicator",
     version="0.1.0",
-    description="Calibration-free, uncertainty-calibrated Brain-to-LLM BCI research platform.",
+    description="Synthetic P300 simulator and offline benchmark summaries.",
 )
 if FIGURES_DIR.is_dir():
     app.mount("/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
@@ -67,7 +67,7 @@ class TrialRequest(BaseModel):
 
 
 def _synthetic_calibrated_pools(snr_scale: float = 1.6, seed: int = 42) -> tuple[np.ndarray, np.ndarray]:
-    """Generate realistic P300 target/non-target logit pools calibrated to ALS-like SNR."""
+    """Generate Gaussian logit pools for demonstration only."""
     rng = np.random.default_rng(seed)
     t_logits = np.column_stack(
         [rng.normal(-0.5 * snr_scale, 0.9, 120), rng.normal(0.5 * snr_scale, 0.9, 120)]
