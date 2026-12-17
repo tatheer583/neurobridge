@@ -35,6 +35,7 @@ dialog::backdrop{background:#102e36db}
 :lang(ur){line-height:1.85}
 summary{font-weight:650;cursor:pointer;padding:1rem 0;min-height:48px;color:var(--teal)}
 #extra{flex:1;min-width:10rem}
+#erase{margin-top:1.5rem;color:#8a2727}
 </style>
 </head>
 <body>
@@ -61,6 +62,7 @@ summary{font-weight:650;cursor:pointer;padding:1rem 0;min-height:48px;color:var(
 </details>
 <h2 id="quick">Quick phrases</h2>
 <div class="grid" id="phrases"></div>
+<button id="erase">Erase session</button>
 <p id="note">Practice board · No EEG input or emergency alerts. This page does not save your message.</p>
 <dialog id="display" aria-labelledby="message">
 <button id="close">Back</button>
@@ -73,7 +75,7 @@ const $ = id => document.getElementById(id)
 const draft = $('draft')
 const english = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
 const urdu = ['ہاں','نہیں','رکیں','مجھے مدد چاہیے','مجھے وقفہ چاہیے','دوبارہ کہیں','مجھے تکلیف ہے','میری پوزیشن بدل دیں','مجھے پانی چاہیے','مجھے بات کرنی ہے','میں متفق نہیں ہوں','شکریہ']
-const labels={custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
+const labels={erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
 let phrases=english
 const originals={}
 function language(){
@@ -132,6 +134,19 @@ $('reset').onclick=()=>{
   $('extra').value=''
   render()
 }
+function erase(){
+  past.length=0
+  draft.value=''
+  $('undo').disabled=true
+  english.splice(12)
+  urdu.splice(12)
+  $('extra').value=''
+  $('display').close()
+  $('message').textContent=''
+  render()
+}
+$('erase').onclick=erase
+window.addEventListener('pagehide',erase)
 $('clear').onclick=()=>change('')
 language()
 </script>
