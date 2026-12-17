@@ -86,3 +86,21 @@ def calibrations(decoder, val, test):
             brier=brier_score(softmax(scores, axis=1), test.targets),
         )
         yield name, stats, posteriors(test.codes, scores[:, 1] - scores[:, 0])
+
+
+def evaluate(records):
+    for train, v, i in folds(len(records)):
+        decoder = fit_source(records, train)
+        test = records[i]
+        for method, stats, p in calibrations(decoder, records[v], test):
+            policies = {f"fixed_{k}": decisions(p, k) for k in (1, 3, 5, 10)}
+            policies["force"] = decisions(p, 10, 0.85)
+            policies["decline"] = decisions(p, 10, 0.85, True)
+            for name, (answers, used) in policies.items():
+                yield dict(
+                    fold=i + 1,
+                    calibration=method,
+                    policy=name,
+                    **stats,
+                    **summarize(test.truth, answers, used),
+                )
