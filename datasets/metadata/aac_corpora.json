@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "protocol": "EXP-02",
   "description": "Dual text evaluation suites for testing speed (Suite A) and user agency / resistance to LLM dominance (Suite B).",
   "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789_",
@@ -17,12 +17,12 @@
   ],
   "suite_b_oov_agency_stress": [
     "DR ZYGMUNT",
-    "RILUZOLE 50MG",
+    "REFERENCE 59X",
     "ROOM 4B9X",
-    "EDARAVONE IV",
+    "ZEPHYR IV",
     "CALL KHALID",
     "PIN 8394",
-    "BACLOFEN 10MG",
+    "PLATFORM 19B",
     "WARD 7C2",
     "EMAIL TATHEER",
     "CODE QX7M9"

@@ -57,7 +57,7 @@ def test_bds_bounded_lm_preserves_oov_agency() -> None:
     t_pool = np.column_stack([rng.normal(-0.85, 0.9, 150), rng.normal(0.85, 0.9, 150)])
     nt_pool = np.column_stack([rng.normal(0.85, 0.9, 600), rng.normal(-0.85, 0.9, 600)])
     lm = CharacterLanguageModel()
-    oov_strings = ["DR ZYGMUNT", "RILUZOLE 50MG", "ROOM 4B9X", "CODE QX7M9"]
+    oov_strings = ["DR ZYGMUNT", "REFERENCE 59X", "ROOM 4B9X", "CODE QX7M9"]
 
     naive_pol = FusionPolicy(
         name="naive",
