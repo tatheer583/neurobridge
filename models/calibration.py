@@ -7,10 +7,19 @@ from scipy.optimize import minimize_scalar
 from scipy.special import log_softmax, softmax
 
 
+def _validated(values, labels):
+    x = np.asarray(values, dtype=float)
+    y = np.asarray(labels)
+    if x.ndim != 2 or not len(x) or x.shape[1] < 2 or not np.isfinite(x).all():
+        raise ValueError("Expected nonempty finite N by K scores with K >= 2")
+    if y.shape != (len(x),) or not np.isin(y, np.arange(x.shape[1])).all():
+        raise ValueError("Expected one valid class index per observation")
+    return x, y.astype(int)
+
+
 def negative_log_likelihood(logits: np.ndarray, y_true: np.ndarray) -> float:
     """Compute mean categorical cross-entropy (NLL) from logits."""
-    logits = np.asarray(logits, dtype=np.float64)
-    y_true = np.asarray(y_true, dtype=np.int64)
+    logits, y_true = _validated(logits, y_true)
     log_p = log_softmax(logits, axis=-1)
     return float(-np.mean(log_p[np.arange(len(y_true)), y_true]))
 
@@ -104,8 +113,7 @@ class TemperatureScaler:
         self.bounds = bounds
 
     def fit(self, val_logits: np.ndarray, val_y: np.ndarray) -> TemperatureScaler:
-        logits = np.asarray(val_logits, dtype=np.float64)
-        y = np.asarray(val_y, dtype=np.int64)
+        logits, y = _validated(val_logits, val_y)
 
         def loss(tau: float) -> float:
             return negative_log_likelihood(logits / tau, y)
