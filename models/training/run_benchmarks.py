@@ -935,8 +935,13 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     # ------------------------------------------------------------------
     exp1_df = pd.DataFrame(exp1_rows)
     exp2_df = pd.DataFrame(exp2_rows)
+    if exp1_df.empty:
+        raise ValueError("No benchmark rows. Check cached datasets before training.")
     exp1_df.to_csv(RESULTS_DIR / "exp01_cross_subject_benchmark.csv", index=False)
-    exp2_df.to_csv(RESULTS_DIR / "exp02_communicator_simulation.csv", index=False)
+    if not exp2_df.empty:
+        exp2_df.to_csv(RESULTS_DIR / "exp02_communicator_simulation.csv", index=False)
+    else:
+        console.print("[yellow]No EXP-02 rows. Any prior simulation CSV is unchanged.[/yellow]")
 
     if not exp1_df.empty:
         mi_none = exp1_df[
