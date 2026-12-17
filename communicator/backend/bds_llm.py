@@ -102,6 +102,8 @@ class CharacterLanguageModel:
     ) -> None:
         self.alphabet = alphabet or list(SPELLER_ALPHABET)
         self.smoothing = float(smoothing)
+        if not 0 < self.smoothing < np.inf:
+            raise ValueError("Expected finite positive smoothing")
         self.unigram: Counter[str] = Counter()
         self.bigram: dict[str, Counter[str]] = defaultdict(Counter)
         self.trigram: dict[str, Counter[str]] = defaultdict(Counter)
@@ -192,6 +194,11 @@ def simulate_speller_trial(
     pause_s: float = 1.5,
 ) -> dict[str, Any]:
     """Simulate one 6x6 P300 character selection with real subject EEG flash logits."""
+    for pool in (target_logits_pool, nontarget_logits_pool):
+        if pool.ndim != 2 or not len(pool) or pool.shape[1] != 2 or not np.isfinite(pool).all():
+            raise ValueError("Expected nonempty finite binary logits")
+    if not 0 < soa_s < np.inf or not 0 <= pause_s < np.inf or lm.alphabet != SPELLER_ALPHABET:
+        raise ValueError("Invalid timing or language model alphabet")
     t0 = time.perf_counter()
     intended_char = matrix_text(intended_char)
     if len(intended_char) != 1:
