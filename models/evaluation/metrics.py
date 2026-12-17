@@ -6,7 +6,7 @@ import math
 from typing import Any
 
 import numpy as np
-from scipy.stats import wilcoxon
+from scipy.stats import rankdata, wilcoxon
 from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, f1_score, roc_auc_score
 
 from models.calibration import brier_score, expected_calibration_error, negative_log_likelihood
@@ -116,13 +116,10 @@ def paired_wilcoxon_report(
             "rank_biserial_r": 0.0,
         }
 
-    stat, p_val = wilcoxon(diff, alternative="two-sided", zero_method="wilcox")
+    _, p_val = wilcoxon(diff, alternative="two-sided", zero_method="wilcox")
     nonzero = diff[diff != 0.0]
-    m = len(nonzero)
-    max_w = m * (m + 1) / 2.0
-    # Positive effect when mean(b - a) > 0
-    r_mag = 1.0 - (2.0 * float(stat)) / max(max_w, 1.0)
-    rank_biserial = math.copysign(abs(r_mag), float(np.median(diff)))
+    ranks = rankdata(np.abs(nonzero))
+    rank_biserial = float(np.dot(np.sign(nonzero), ranks) / ranks.sum())
 
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, n, size=(n_bootstrap, n))
