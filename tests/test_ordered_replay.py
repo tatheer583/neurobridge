@@ -30,3 +30,14 @@ def test_sequence_integrity():
     stim[0] = 2
     with pytest.raises(ValueError, match="twelve"):
         ordered_events(stim, trials)
+
+
+def test_row_first():
+    from eeg.data.bnci008 import target_positions
+
+    codes = np.array([[np.arange(12), np.arange(11, -1, -1)]])
+    labels = 1 + np.isin(codes, [2, 11]).astype(int)
+    assert target_positions(codes, labels).item() == 17
+    labels[0, 1, 0] = 1
+    with pytest.raises(ValueError, match="constant"):
+        target_positions(codes, labels)
