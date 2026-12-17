@@ -97,17 +97,21 @@ def paired_wilcoxon_report(
     """Subject-level paired two-sided Wilcoxon test + rank-biserial r + 95% bootstrap CI."""
     a = np.asarray(scores_a, dtype=np.float64)
     b = np.asarray(scores_b, dtype=np.float64)
+    if a.ndim != 1 or a.shape != b.shape or not len(a) or not np.isfinite([a, b]).all():
+        raise ValueError("Expected matched finite vectors")
+    if n_bootstrap < 1:
+        raise ValueError("Expected positive bootstrap count")
     diff = b - a
     n = len(diff)
 
-    if n < 2 or np.allclose(diff, 0.0):
+    if n < 2 or np.all(diff == 0.0):
         return {
             "n_subjects": n,
             "mean_a": float(np.mean(a)) if n else 0.0,
             "mean_b": float(np.mean(b)) if n else 0.0,
             "mean_delta": float(np.mean(diff)) if n else 0.0,
-            "ci95_low": 0.0,
-            "ci95_high": 0.0,
+            "ci95_low": float(diff.mean()),
+            "ci95_high": float(diff.mean()),
             "p_value": 1.0,
             "rank_biserial_r": 0.0,
         }
