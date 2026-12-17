@@ -104,3 +104,29 @@ def evaluate(records):
                     **stats,
                     **summarize(test.truth, answers, used),
                 )
+
+
+def aggregate(rows):
+    import pandas as pd
+
+    frame = pd.DataFrame(rows)
+    keys = ["calibration", "policy"]
+    if frame.duplicated(keys + ["fold"]).any():
+        raise ValueError("Duplicate replay fold")
+    grouped = frame.groupby(keys)
+    result = grouped.agg(
+        people=("fold", "nunique"),
+        attempts=("attempts", "sum"),
+        correct=("correct", "sum"),
+        wrong=("wrong", "sum"),
+        declined=("declined", "sum"),
+        coverage=("coverage", "mean"),
+        correct_per_attempt=("correct_per_attempt", "mean"),
+        min_correct_fraction=("correct_per_attempt", "min"),
+        max_correct_fraction=("correct_per_attempt", "max"),
+        mean_sequences=("mean_sequences", "mean"),
+        flash_nll=("nll", "mean"),
+        flash_brier=("brier", "mean"),
+    )
+    result["pooled_error_if_answered"] = result.wrong / (result.correct + result.wrong)
+    return result.reset_index()
