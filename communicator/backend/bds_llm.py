@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy.special import log_softmax, logsumexp
+from scipy.special import logsumexp
 
 from eeg.data.registry import METADATA_DIR
 from models.evaluation.metrics import dal_seno_utility, wolpaw_itr
@@ -237,8 +237,7 @@ def simulate_speller_trial(
                 raw_logit = target_logits_pool[rng.integers(0, n_t_pool)]
             else:
                 raw_logit = nontarget_logits_pool[rng.integers(0, n_nt_pool)]
-            lp = log_softmax(raw_logit / tau)
-            llr = float(lp[1] - lp[0])
+            llr = (float(raw_logit[1]) - float(raw_logit[0])) / tau
             eeg_ll[row_masks[r]] += llr
 
         for c in range(MATRIX_COLS):
@@ -246,8 +245,7 @@ def simulate_speller_trial(
                 raw_logit = target_logits_pool[rng.integers(0, n_t_pool)]
             else:
                 raw_logit = nontarget_logits_pool[rng.integers(0, n_nt_pool)]
-            lp = log_softmax(raw_logit / tau)
-            llr = float(lp[1] - lp[0])
+            llr = (float(raw_logit[1]) - float(raw_logit[0])) / tau
             eeg_ll[col_masks[c]] += llr
 
         # Bounded, repetition-decayed LM mixing weight alpha_t so repeated EEG overrides LM bias
@@ -269,7 +267,7 @@ def simulate_speller_trial(
         if policy.dynamic_stopping and seq < policy.max_sequences:
             # Bayesian risk-criterion early stopping: expected error risk < threshold
             expected_err_risk = 1.0 - max_p
-            # Slightly tighten threshold on seq 1 to guard cold-start noise
+            # Apply both configured criteria at every repetition
             dynamic_err_bound = min(1.0 - policy.stop_threshold, policy.risk_ratio)
             if expected_err_risk <= dynamic_err_bound:
                 break
