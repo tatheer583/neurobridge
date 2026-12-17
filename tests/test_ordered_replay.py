@@ -53,3 +53,12 @@ def test_response_cutoff():
     np.testing.assert_array_equal(before, flash_features(x, starts))
     with pytest.raises(ValueError, match="truncated"):
         flash_features(x[:255], starts)
+
+
+def test_subject_rotation():
+    from models.evaluation.replay import folds
+
+    splits = list(folds(8))
+    assert sorted(v for _, v, _ in splits) == list(range(8))
+    for train, val, test in splits:
+        assert len(train) == 6 and len(set(train + [val, test])) == 8
