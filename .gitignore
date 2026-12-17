@@ -8,6 +8,11 @@ venv/
 .env
 
 # Large data files — raw EEG data must NOT be committed
+*.mat
+*.npy
+*.npz
+*.fif
+*.fif.gz
 *.edf
 *.bdf
 *.set
