@@ -427,6 +427,11 @@
       streamTargetChar(queue.shift())
     }
 
+    function escapeLabel(value){
+      const node=document.createElement('span')
+      node.textContent=String(value)
+      return node.innerHTML
+    }
     async function loadDashboardData() {
       const h = await fetch("/api/health").then(r => r.json());
       document.getElementById("healthStatus").textContent = `FastAPI Live • ${h.checkpoint_count} Checkpoints`;
@@ -436,8 +441,8 @@
       const tb1 = document.querySelector("#exp1Table tbody");
       tb1.innerHTML = (b.exp01 || []).map(r => `
         <tr>
-          <td><code>${r.dataset}</code></td><td>${r.paradigm}</td><td><code>${r.model}</code></td>
-          <td>${r.causal_filter}</td><td><code>${r.alignment}</code></td><td>${r.n_subjects}</td>
+          <td><code>${escapeLabel(r.dataset)}</code></td><td>${escapeLabel(r.paradigm)}</td><td><code>${escapeLabel(r.model)}</code></td>
+          <td>${escapeLabel(r.causal_filter)}</td><td><code>${escapeLabel(r.alignment)}</code></td><td>${escapeLabel(r.n_subjects)}</td>
           <td><strong>${Number(r.roc_auc).toFixed(3)}</strong></td><td>${Number(r.balanced_accuracy).toFixed(3)}</td>
           <td>${Number(r.ece_raw).toFixed(3)} → <strong>${Number(r.ece_cal).toFixed(3)}</strong></td>
           <td>${Number(r.inference_ms).toFixed(2)}</td>
@@ -447,7 +452,7 @@
       const tb2 = document.querySelector("#exp2Table tbody");
       tb2.innerHTML = (b.exp02 || []).map(r => `
         <tr>
-          <td><code>${r.dataset}</code></td><td><code>${r.policy}</code></td><td><code>${r.suite}</code></td>
+          <td><code>${escapeLabel(r.dataset)}</code></td><td><code>${escapeLabel(r.policy)}</code></td><td><code>${escapeLabel(r.suite)}</code></td>
           <td>${Number(r.char_accuracy).toFixed(3)}</td><td>${Number(r.cer).toFixed(3)}</td>
           <td>${(Number(r.overcorrection_rate) * 100).toFixed(1)}%</td><td>${Number(r.mean_sequences).toFixed(2)}</td>
           <td><strong>${Number(r.dal_seno_utility_bpm).toFixed(2)}</strong></td><td>${Number(r.wolpaw_itr_bpm).toFixed(2)}</td>
@@ -456,7 +461,12 @@
 
       if (b.figures && b.figures.length) {
         document.getElementById("figSection").style.display = "block";
-        document.getElementById("figGrid").innerHTML = b.figures.map(src => `<img src="${src}" alt="NeuroBridge Benchmark Figure" />`).join("");
+        el('figGrid').replaceChildren(...b.figures.map(src=>{
+          const img=new Image()
+          img.src=src
+          img.alt=src.split('/').pop().replaceAll('_',' ')
+          return img
+        }))
       }
     }
 
@@ -502,7 +512,7 @@
     loadReplay().catch(()=>el('replay').insertRow().insertCell().textContent='Replay unavailable')
     renderGrid();
     connectWS();
-    loadDashboardData();
+    loadDashboardData().catch(()=>el('healthStatus').textContent='Benchmarks unavailable')
   </script>
 </body>
 </html>
