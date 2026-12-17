@@ -1,5 +1,8 @@
 """Within-session adaptation on BNCI 008. Keep calibration and evaluation chronological."""
 
+import numpy as np
+import pandas as pd
+
 from eeg.data.bnci008 import Recording
 from models.evaluation.replay import decisions, fit_source, posteriors
 
@@ -31,3 +34,30 @@ def score_person(records, index):
         for budget in (5, 10):
             answers, _ = decisions(p, budget)
             yield (budget, method, n), int((answers == test.truth).sum())
+
+
+def comparison(records):
+    people = [dict(score_person(records, i)) for i in range(len(records))]
+    rows = []
+    for budget, method, n in people[0]:
+        scores = np.array([person[budget, method, n] for person in people])
+        baseline = np.array([person[budget, "population", 0] for person in people])
+        delta = scores - baseline
+        rows.append(
+            dict(
+                sequences=budget,
+                method=method,
+                setup_selections=n,
+                stimulus_seconds=30 * n,
+                correct=int(scores.sum()),
+                attempts=20 * len(scores),
+                accuracy=scores.mean() / 20,
+                gain=delta.mean() / 20,
+                improved=int((delta > 0).sum()),
+                tied=int((delta == 0).sum()),
+                worse=int((delta < 0).sum()),
+                min_change=int(delta.min()),
+                max_change=int(delta.max()),
+            )
+        )
+    return pd.DataFrame(rows).sort_values(["sequences", "setup_selections", "method"])
