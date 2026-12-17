@@ -62,3 +62,15 @@ def test_subject_rotation():
     assert sorted(v for _, v, _ in splits) == list(range(8))
     for train, val, test in splits:
         assert len(train) == 6 and len(set(train + [val, test])) == 8
+
+
+def test_posterior_invariants():
+    from models.evaluation.replay import posteriors
+
+    codes = np.tile(np.arange(12), (2, 4, 1))
+    scores = np.random.default_rng(1).normal(size=codes.shape)
+    p = posteriors(codes, scores)
+    np.testing.assert_allclose(posteriors(codes, scores + 5), p)
+    np.testing.assert_allclose(posteriors(codes[:, :2], scores[:, :2]), p[:, :2])
+    np.testing.assert_allclose(posteriors(codes[:, :, ::-1], scores[:, :, ::-1]), p)
+    np.testing.assert_allclose(p.sum(axis=-1), 1)
