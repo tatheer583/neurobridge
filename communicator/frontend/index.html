@@ -231,6 +231,17 @@
 
     <section class="card full-span">
       <h2>
+        <span>EXP-03 · Recorded position replay</span>
+      </h2>
+      <p>Eight people · 280 cued selections · Offline replay only. Each declined selection still counts as an attempt.</p>
+      <label>Calibration<select id="method"><option value="temperature">Temperature</option><option value="raw">None</option><option value="affine">Affine</option></select></label>
+      <div style="overflow:auto" tabindex="0"><table>
+        <thead><tr><th>Decision rule</th><th>Correct</th><th>Wrong</th><th>Declined</th><th>Answered</th><th>Error among answers</th><th>Mean sequences</th></tr></thead>
+        <tbody id="replay"></tbody>
+      </table></div>
+    </section>
+    <section class="card full-span">
+      <h2>
         <span>EXP-01 — Trained Multi-Platform Cross-Subject Decoding & Calibration</span>
         <span id="ckptCount" class="pill">Multi-Platform Benchmarks</span>
       </h2>
@@ -437,6 +448,24 @@
       }
     }
 
+    async function loadReplay(){
+      const data=await fetch('/api/replay').then(r=>r.json())
+      const names={fixed_1:'Fixed 1',fixed_3:'Fixed 3',fixed_5:'Fixed 5',fixed_10:'Fixed 10',force:'Stop or force',decline:'Stop or decline'}
+      const pct=x=>x==null?'—':(100*x).toFixed(1)+'%'
+      function update(){
+        el('replay').replaceChildren()
+        for(const [key,label] of Object.entries(names)){
+          const r=data.find(row=>row.policy===key&&row.calibration===el('method').value)
+          if(!r) continue
+          const tr=el('replay').insertRow()
+          for(const value of [label,r.correct,r.wrong,r.declined,pct(r.coverage),pct(r.pooled_error_if_answered),r.mean_sequences.toFixed(2)]) tr.insertCell().textContent=value
+        }
+        if(!el('replay').rows.length) el('replay').insertRow().insertCell().textContent='No replay available'
+      }
+      el('method').onchange=update
+      update()
+    }
+    loadReplay().catch(()=>el('replay').insertRow().insertCell().textContent='Replay unavailable')
     renderGrid();
     connectWS();
     loadDashboardData();
