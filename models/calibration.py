@@ -24,10 +24,16 @@ def negative_log_likelihood(logits: np.ndarray, y_true: np.ndarray) -> float:
     return float(-np.mean(log_p[np.arange(len(y_true)), y_true]))
 
 
+def _probabilities(probs, labels):
+    x, y = _validated(probs, labels)
+    if (x < 0).any() or (x > 1).any() or not np.allclose(x.sum(axis=1), 1):
+        raise ValueError("Expected normalized probabilities")
+    return x, y
+
+
 def brier_score(probs: np.ndarray, y_true: np.ndarray) -> float:
     """Compute multi-class Brier score (mean squared probability error)."""
-    probs = np.asarray(probs, dtype=np.float64)
-    y_true = np.asarray(y_true, dtype=np.int64)
+    probs, y_true = _probabilities(probs, y_true)
     n_classes = probs.shape[1]
     one_hot = np.eye(n_classes, dtype=np.float64)[y_true]
     return float(np.mean(np.sum((probs - one_hot) ** 2, axis=1)))
@@ -40,15 +46,14 @@ def expected_calibration_error(
     adaptive: bool = True,
 ) -> float:
     """Compute Expected Calibration Error (ECE) using adaptive quantile or uniform bins."""
-    probs = np.asarray(probs, dtype=np.float64)
-    y_true = np.asarray(y_true, dtype=np.int64)
+    probs, y_true = _probabilities(probs, y_true)
     confidences = np.max(probs, axis=1)
     predictions = np.argmax(probs, axis=1)
     correctness = (predictions == y_true).astype(np.float64)
 
     n = len(y_true)
-    if n == 0:
-        return 0.0
+    if n_bins < 1:
+        raise ValueError("Expected positive bin count")
 
     if adaptive:
         quantiles = np.linspace(0.0, 1.0, n_bins + 1)
@@ -78,8 +83,9 @@ def reliability_diagram_bins(
     n_bins: int = 10,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return ``(bin_confidences, bin_accuracies, bin_counts)`` for reliability plots."""
-    probs = np.asarray(probs, dtype=np.float64)
-    y_true = np.asarray(y_true, dtype=np.int64)
+    probs, y_true = _probabilities(probs, y_true)
+    if n_bins < 1:
+        raise ValueError("Expected positive bin count")
     conf = np.max(probs, axis=1)
     corr = (np.argmax(probs, axis=1) == y_true).astype(np.float64)
 
