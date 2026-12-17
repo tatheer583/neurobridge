@@ -16,7 +16,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat
 
 from paradigms.p300.sequence import make_sequence
 from paradigms.p300.speller import (
@@ -32,14 +32,14 @@ app = FastAPI(title="NeuroBridge Communicator", version="0.1.0")
 
 
 class DecodeRequest(BaseModel):
-    scores: list[float] = Field(..., description="12 target scores, code 1..12")
+    scores: list[FiniteFloat] = Field(..., description="12 target scores, code 1..12")
 
 
 class SimulateRequest(BaseModel):
-    target: str = "R"
+    target: str = Field(default="R", min_length=1, max_length=1, pattern=r"^[A-Za-z1-9_]$")
     n_reps: int = 5
-    noise: float = 0.5
-    seed: int | None = None
+    noise: FiniteFloat = Field(default=0.5, ge=0, le=100)
+    seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
 
 
 def _decode_detail(scores):
