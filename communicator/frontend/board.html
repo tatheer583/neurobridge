@@ -32,12 +32,17 @@ dialog{background:white;color:var(--ink);width:min(92vw,1100px);border:0;border-
 dialog::backdrop{background:#102e36db}
 #message{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650;font-size:clamp(2rem,7vw,6rem);margin:.4em 0;color:var(--ink)}
 .primary,.primary:hover{background:var(--teal);color:white}
+:lang(ur){line-height:1.85}
 </style>
 </head>
 <body>
 <main>
 <header>
 <div class="brand"><svg class="logo" width="40" height="40" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 14h5l3-10 5 18 3-12 2 4h4" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>NeuroBridge</div>
+<select id="lang" aria-label="Language / زبان">
+<option value="en">English</option>
+<option value="ur" lang="ur">اردو</option>
+</select>
 </header>
 <h1><label for="draft" id="title">My message</label></h1>
 <textarea id="draft" rows="2" autocomplete="off" spellcheck="false" dir="auto" placeholder="Type here or choose a phrase"></textarea>
@@ -58,7 +63,24 @@ dialog::backdrop{background:#102e36db}
 'use strict'
 const $ = id => document.getElementById(id)
 const draft = $('draft')
-const phrases = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
+const english = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
+const urdu = ['ہاں','نہیں','رکیں','مجھے مدد چاہیے','مجھے وقفہ چاہیے','دوبارہ کہیں','مجھے تکلیف ہے','میری پوزیشن بدل دیں','مجھے پانی چاہیے','مجھے بات کرنی ہے','میں متفق نہیں ہوں','شکریہ']
+const labels={title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
+let phrases=english
+const originals={}
+function language(){
+  const ur=$('lang').value==='ur'
+  document.documentElement.lang=ur?'ur':'en'
+  document.documentElement.dir=ur?'rtl':'ltr'
+  for(const [key,value] of Object.entries(labels)){
+    originals[key]??=$(key).textContent
+    $(key).textContent=ur?value:originals[key]
+  }
+  draft.placeholder=ur?'یہاں لکھیں یا جملہ منتخب کریں':'Type here or choose a phrase'
+  phrases=ur?urdu:english
+  render()
+}
+$('lang').onchange=language
 const past=[]
 function save() {
   if (past.at(-1)!==draft.value) past.push(draft.value)
@@ -92,7 +114,7 @@ $('show').onclick=()=>{
 $('close').onclick=()=>$('display').close()
 $('display').onclose=()=>$('message').textContent=''
 $('clear').onclick=()=>change('')
-render()
+language()
 </script>
 </body>
 </html>
