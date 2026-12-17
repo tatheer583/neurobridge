@@ -284,12 +284,13 @@ def evaluate_communicator_suite(
     policy: FusionPolicy,
     lm: CharacterLanguageModel,
     seed: int = 42,
-) -> dict[str, float]:
+) -> dict[str, float | None]:
     """Run closed-loop character-by-character speller replay over an entire sentence suite."""
     if not sentences:
         raise ValueError("Expected one or more prompts")
     total_chars = 0
     correct_chars = 0
+    eeg_correct = 0
     overcorrections = 0
     rescues = 0
     total_sequences = 0
@@ -313,6 +314,7 @@ def evaluate_communicator_suite(
             )
             total_chars += 1
             correct_chars += int(res["correct"])
+            eeg_correct += int(res["eeg_correct"])
             overcorrections += int(res["overcorrected"])
             rescues += int(res["rescued_by_lm"])
             total_sequences += int(res["sequences_used"])
@@ -331,6 +333,14 @@ def evaluate_communicator_suite(
     backspace_ratio = (1.0 - acc) / max(acc, 1e-6) if acc > 0.0 else 1.0
 
     return {
+        "characters": total_chars,
+        "eeg_correct_at_stop": eeg_correct,
+        "overcorrections": overcorrections,
+        "rescues": rescues,
+        "loss_given_eeg_correct": overcorrections / eeg_correct if eeg_correct else None,
+        "rescue_given_eeg_wrong": rescues / (total_chars - eeg_correct)
+        if eeg_correct < total_chars
+        else None,
         "char_accuracy": float(acc),
         "cer": float(cer),
         "overcorrection_rate": float(overcorrections / max(total_chars, 1)),
