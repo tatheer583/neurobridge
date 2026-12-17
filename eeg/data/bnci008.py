@@ -24,3 +24,15 @@ def pulse_starts(signal: np.ndarray) -> np.ndarray:
     if np.any((x[:-1] != 0) & (x[1:] != 0) & (x[:-1] != x[1:])):
         raise ValueError("Adjacent pulses must have a zero gap")
     return np.flatnonzero((x > 0) & np.r_[True, x[:-1] == 0])
+
+
+def ordered_events(stim, trial):
+    starts = pulse_starts(stim)
+    if starts.size != 35 * 10 * 12 or not np.array_equal(starts[::120] + 1, trial):
+        raise ValueError("Expected 35 aligned character starts and ten sequences each")
+    codes = np.asarray(stim)[starts].reshape(35, 10, 12)
+    if not np.all(np.sort(codes, axis=-1) == np.arange(1, 13)):
+        raise ValueError("Every sequence must contain all twelve codes exactly once")
+    if not np.all(np.diff(starts.reshape(35, 120), axis=1) == 64):
+        raise ValueError("Unexpected intra-trial spacing at 256 Hz")
+    return starts, codes.astype(int) - 1
