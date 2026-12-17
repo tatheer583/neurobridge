@@ -47,3 +47,12 @@ def test_classic():
     assert "Classic" in old.get("/").text
     assert old.post("/api/simulate", json={"target": "Q", "noise": 0}).json()["predicted"] == "Q"
     assert old.post("/api/simulate", json={"noise": -1}).status_code == 422
+
+
+def test_board():
+    response = client.get("/board")
+    assert response.headers["cache-control"] == "no-store"
+    page = response.text
+    assert "default-src 'none'" in page and 'value="ur"' in page
+    for term in ("localStorage", "sessionStorage", "fetch(", "WebSocket(", "<script src=", "<link "):
+        assert term not in page
