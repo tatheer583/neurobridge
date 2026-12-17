@@ -192,6 +192,7 @@ def simulate_speller_trial(
     rng: np.random.Generator,
     soa_s: float = 0.175,
     pause_s: float = 1.5,
+    trace: list[dict] | None = None,
 ) -> dict[str, Any]:
     """Simulate one 6x6 P300 character selection with real subject EEG flash logits."""
     for pool in (target_logits_pool, nontarget_logits_pool):
@@ -264,6 +265,17 @@ def simulate_speller_trial(
         final_probs = probs
         seq_used = seq
 
+        if trace is not None:
+            trace.append(
+                dict(
+                    repetition_k=seq,
+                    all_posteriors=probs.tolist(),
+                    lm_prior_weight_alpha=alpha_t,
+                    decoder_temperature_tau=tau,
+                    highlight_row=target_row,
+                    highlight_col=target_col,
+                )
+            )
         if policy.dynamic_stopping and seq < policy.max_sequences:
             # Bayesian risk-criterion early stopping: expected error risk < threshold
             expected_err_risk = 1.0 - max_p
@@ -287,6 +299,9 @@ def simulate_speller_trial(
         "rescued_by_lm": (eeg_char != intended_char) and (emitted_char == intended_char),
         "sequences_used": seq_used,
         "trial_time_s": trial_time_s,
+        "threshold_met": bool(
+            1 - float(np.max(final_probs)) <= min(1 - policy.stop_threshold, policy.risk_ratio)
+        ),
         "max_posterior": float(np.max(final_probs)),
         "compute_ms": elapsed_compute_ms,
     }
