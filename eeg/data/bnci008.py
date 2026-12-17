@@ -4,6 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
+from eeg.preprocessing.causal import CausalBandpassFilter
+
 
 def cohort_files(root: Path) -> list[Path]:
     folders = {p.parent for p in root.rglob("008-2014/A01.mat")}
@@ -48,3 +50,14 @@ def target_positions(codes, labels):
         raise ValueError("Target row and column must remain constant inside a selection")
     row, col = mask[:, 0].argmax(axis=-1).T
     return row * 6 + col
+
+
+def flash_features(signal, starts):
+    """Sixteen consecutive 46.875 ms bins per channel, without resampling."""
+    x = np.asarray(signal)
+    if x.ndim != 2 or x.shape[1] != 8 or not np.isfinite(x).all() or starts[-1] + 192 > len(x):
+        raise ValueError("Invalid or truncated eight-channel recording")
+    filt = CausalBandpassFilter(256, 0.5, 20, 8)
+    filtered = filt.process(x.T).T
+    epochs = filtered[starts[:, None] + np.arange(192)]
+    return epochs.reshape(len(starts), 16, 12, 8).mean(axis=2).reshape(len(starts), 128)
