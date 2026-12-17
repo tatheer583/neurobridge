@@ -59,6 +59,21 @@ def serve_dashboard(
     uvicorn.run("communicator.backend.server:app", host=host, port=port, reload=False)
 
 
+@app.command("personalize")
+def personalize(output: str = typer.Option("", help="Create a new aggregate CSV file")):
+    """Compare personal calibration with population LDA on the same later selections."""
+    from eeg.data.bnci008 import cohort_files, read_recording
+    from models.evaluation.personalization import comparison
+
+    try:
+        result = comparison([read_recording(p) for p in cohort_files(get_data_dir(create=False))])
+        if output:
+            result.to_csv(output, index=False, float_format="%.6f", mode="x")
+        typer.echo(result.to_string(index=False))
+    except (OSError, ValueError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 @app.command("replay")
 def replay(output: str = typer.Option("", help="Create a new aggregate CSV file")):
     """Run EXP-03 on eight local BNCI 008 recordings. No downloads."""
