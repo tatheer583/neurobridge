@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from scipy.special import log_softmax, logsumexp
 
 from communicator.backend.bds_llm import (
@@ -22,6 +22,7 @@ from communicator.backend.bds_llm import (
     CharacterLanguageModel,
     FusionPolicy,
     load_aac_corpora,
+    matrix_text,
     simulate_speller_trial,
 )
 from eeg.data.registry import REPO_ROOT, get_data_dir, load_platform_ecosystem, load_registry
@@ -43,13 +44,28 @@ _LM = CharacterLanguageModel()
 
 
 class TrialRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     intended_char: str = "E"
-    history: str = "PLEAS"
-    policy: str = "neurobridge_cal_bounded_lm"
-    temperature: float = 1.4
-    lm_alpha_max: float = 0.55
-    snr_scale: float = 1.6
-    max_sequences: int = 5
+    history: str = Field(default="", max_length=2048)
+    policy: Literal[
+        "fixed_5seq_eeg", "uncal_bds_eeg", "cal_bds_eeg", "naive_unbounded_lm", "neurobridge_cal_bounded_lm"
+    ] = "neurobridge_cal_bounded_lm"
+    temperature: float = Field(default=1.4, ge=0.1, le=10)
+    lm_alpha_max: float = Field(default=0.55, ge=0, le=3)
+    snr_scale: float = Field(default=1.6, ge=0, le=5)
+    max_sequences: int = Field(default=5, ge=1, le=15, strict=True)
+
+    @field_validator("intended_char")
+    @classmethod
+    def target(cls, value):
+        if len(value) != 1:
+            raise ValueError("Expected one symbol")
+        return matrix_text(value)
+
+    @field_validator("history")
+    @classmethod
+    def history_text(cls, value):
+        return matrix_text(value) if value else ""
 
 
 def _synthetic_calibrated_pools(snr_scale: float = 1.6, seed: int = 42) -> tuple[np.ndarray, np.ndarray]:
