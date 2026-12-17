@@ -91,6 +91,7 @@
       gap: 8px;
     }
     .cell {
+      padding: 2px; min-width: 0; min-height: 44px;
       aspect-ratio: 1.28 / 1;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -148,6 +149,7 @@
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.2s ease; }
     .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
     .fig-grid img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffe275;outline-offset:3px}
   </style>
 </head>
 <body>
@@ -263,15 +265,22 @@
 
     function renderGrid(probs = null, selected = null) {
       const grid = document.getElementById("spellerGrid");
-      grid.innerHTML = "";
-      ALPHABET.forEach((sym, i) => {
-        const div = document.createElement("div");
-        div.className = "cell" + (sym === selected ? " active" : "");
-        const p = probs ? (probs[i] * 100).toFixed(0) + "%" : "";
-        div.innerHTML = `<span class="sym">${sym}</span><span class="prob">${p}</span>`;
-        div.onclick = () => streamTargetChar(sym);
-        grid.appendChild(div);
-      });
+      if (!grid.children.length) {
+        for (const sym of ALPHABET) {
+          const button=document.createElement('button')
+          button.className='cell'
+          button.setAttribute('aria-label',sym==='_'?'Space':sym)
+          button.innerHTML='<span class="sym"></span><span class="prob"></span>'
+          button.firstChild.textContent=sym
+          button.onclick=()=>streamTargetChar(sym)
+          grid.append(button)
+        }
+      }
+      ALPHABET.forEach((sym,i)=>{
+        const button=grid.children[i]
+        button.classList.toggle('active',selected===sym)
+        button.lastChild.textContent=probs?(probs[i]*100).toFixed(0)+'%':''
+      })
     }
 
     function connectWS() {
