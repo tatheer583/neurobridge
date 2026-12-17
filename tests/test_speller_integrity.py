@@ -27,3 +27,18 @@ def test_policy_bounds():
     ]:
         with pytest.raises(ValueError):
             FusionPolicy("bad", **bad)
+
+
+def test_perfect_simulation():
+    import numpy as np
+
+    from communicator.backend.bds_llm import CharacterLanguageModel, FusionPolicy, evaluate_communicator_suite
+
+    pool = np.array([[0.0, 20.0]])
+    result = evaluate_communicator_suite(
+        pool, -pool, ["HELLO 9", "YES"], FusionPolicy("fixed"), CharacterLanguageModel()
+    )
+    assert result["exact_message_rate"] == 1
+    assert result["digits"] == 1 and result["digit_error_rate"] == 0
+    assert result["loss_given_eeg_correct"] == 0 and result["rescue_given_eeg_wrong"] is None
+    assert result["characters"] == 10
