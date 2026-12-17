@@ -26,3 +26,13 @@ def test_filter_after_gap():
     with pytest.raises(ValueError):
         a.process(x * np.nan)
     np.testing.assert_array_equal(a.process(x), b.process(x))
+
+
+@pytest.mark.parametrize(
+    "config", [dict(prior_weight=-1), dict(eps=0), dict(forgetting_alpha=2), dict(prior_cov=-np.eye(2))]
+)
+def test_invalid_alignment(config):
+    from eeg.preprocessing.causal import OnlineEuclideanAligner
+
+    with pytest.raises(ValueError):
+        OnlineEuclideanAligner(2, **config)

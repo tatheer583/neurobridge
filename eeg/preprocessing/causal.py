@@ -103,6 +103,10 @@ class OnlineEuclideanAligner:
         eps: float = 1e-6,
     ) -> None:
         self.n_channels = n_channels
+        if n_channels < 1 or not 0 <= prior_weight < np.inf or not 0 < eps < np.inf:
+            raise ValueError("Invalid channel count, prior weight or regularization")
+        if forgetting_alpha is not None and not 0 < forgetting_alpha <= 1:
+            raise ValueError("Forgetting factor must be in (0,1]")
         self.prior_weight = float(prior_weight)
         self.forgetting_alpha = forgetting_alpha
         self.eps = float(eps)
@@ -114,6 +118,8 @@ class OnlineEuclideanAligner:
             if p.shape != (n_channels, n_channels):
                 raise ValueError(f"prior_cov must have shape {(n_channels, n_channels)}, got {p.shape}.")
             self._prior_cov = 0.5 * (p + p.T)
+            if not np.isfinite(p).all() or np.linalg.eigvalsh(self._prior_cov).min() < 0:
+                raise ValueError("Prior must be finite and positive semidefinite")
 
         self._running_cov: np.ndarray | None = None
         self._n_seen: int = 0
