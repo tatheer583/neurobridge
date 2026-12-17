@@ -24,3 +24,25 @@ def posteriors(codes, log_odds):
     sums = np.cumsum(ordered, axis=1)
     cells = sums[:, :, :6, None] + sums[:, :, None, 6:]
     return softmax(cells.reshape(*codes.shape[:2], 36), axis=-1)
+
+
+def decisions(probs, budget, threshold=None, abstain=False):
+    if not 1 <= budget <= probs.shape[1]:
+        raise ValueError("Sequence budget out of range")
+    p = probs[:, :budget]
+    chosen = np.full(len(p), budget - 1)
+    rejected = np.zeros(len(p), dtype=bool)
+    if threshold is not None:
+        if not 0 < threshold <= 1:
+            raise ValueError("Expected a probability threshold")
+        hits = p.max(axis=-1) >= threshold
+        hits[:, 0] = False
+        passed = hits.any(axis=1)
+        chosen[passed] = hits.argmax(axis=1)[passed]
+        if abstain:
+            rejected = ~passed
+    elif abstain:
+        raise ValueError("Abstention requires a threshold")
+    answers = p[np.arange(len(p)), chosen].argmax(axis=-1)
+    answers[rejected] = -1
+    return answers, chosen + 1
