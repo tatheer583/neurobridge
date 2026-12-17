@@ -288,6 +288,7 @@ def evaluate_communicator_suite(
     """Run closed-loop character-by-character speller replay over an entire sentence suite."""
     if not sentences:
         raise ValueError("Expected one or more prompts")
+    exact = digits = digit_errors = 0
     total_chars = 0
     correct_chars = 0
     eeg_correct = 0
@@ -312,6 +313,9 @@ def evaluate_communicator_suite(
                 lm=lm,
                 rng=rng,
             )
+            if ch.isdigit():
+                digits += 1
+                digit_errors += int(not res["correct"])
             total_chars += 1
             correct_chars += int(res["correct"])
             eeg_correct += int(res["eeg_correct"])
@@ -321,6 +325,7 @@ def evaluate_communicator_suite(
             total_time_s += float(res["trial_time_s"])
             compute_ms_list.append(float(res["compute_ms"]))
             typed_history += res["emitted"]
+        exact += int(typed_history == norm)
         total_edit_dist += levenshtein_distance(typed_history, norm)
 
     acc = correct_chars / max(total_chars, 1)
@@ -333,6 +338,9 @@ def evaluate_communicator_suite(
     backspace_ratio = (1.0 - acc) / max(acc, 1e-6) if acc > 0.0 else 1.0
 
     return {
+        "exact_message_rate": exact / len(sentences),
+        "digits": digits,
+        "digit_error_rate": digit_errors / digits if digits else None,
         "characters": total_chars,
         "eeg_correct_at_stop": eeg_correct,
         "overcorrections": overcorrections,
