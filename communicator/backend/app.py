@@ -103,7 +103,7 @@ def simulate(req: SimulateRequest):
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+    return FileResponse(os.path.join(FRONTEND_DIR, "classic.html"))
 
 
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")

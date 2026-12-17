@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroBridge · Classic simulator</title>
+<link rel="stylesheet" href="/static/style.css">
+<main>
+<h1>Classic P300 simulation</h1>
+<p>Choose a target to simulate noisy row and column scores. No device is connected.</p>
+<div id="grid"></div>
+<p id="result" role="status"></p>
+</main>
+<script>
+async function simulate(target) {
+  const response = await fetch('/api/simulate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({target})})
+  const data = await response.json()
+  document.querySelector('#result').textContent = 'Target ' + target + ' · Prediction ' + data.predicted
+}
+fetch('/api/matrix').then(r=>r.json()).then(data=>{
+  for (const row of data.rows) {
+    const line=document.createElement('div')
+    for (const ch of row) {
+      const b=document.createElement('button')
+      b.textContent=ch
+      b.onclick=()=>simulate(ch)
+      line.append(b)
+    }
+    document.querySelector('#grid').append(line)
+  }
+})
+</script>
+</html>
