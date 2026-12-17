@@ -49,6 +49,11 @@ button[aria-pressed="true"]{border:3px solid var(--teal)}
 .contrast .scanning,.contrast :focus-visible{outline-color:#ffec68}
 .contrast .logo{background:black}
 @media(forced-colors:active){.scanning{outline:6px double Highlight}}
+@media print{
+  main>:not(#phrases,#quick){display:none!important}
+  #phrases button{color:black!important;background:white!important;border:2px solid black!important;box-shadow:none;break-inside:avoid}
+  body,#quick{background:white!important;color:black!important}
+}
 </style>
 </head>
 <body>
@@ -87,6 +92,7 @@ button[aria-pressed="true"]{border:3px solid var(--teal)}
 <button id="letters" aria-pressed="false">Show keyboard</button>
 <h2 id="quick">Quick phrases</h2>
 <div class="grid" id="phrases"></div>
+<button id="print">Print board</button>
 <button id="erase">Erase session</button>
 <p id="note">Practice board · No EEG input or emergency alerts. This page does not save your message.</p>
 <dialog id="display" aria-labelledby="message">
@@ -100,7 +106,7 @@ const $ = id => document.getElementById(id)
 const draft = $('draft')
 const english = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
 const urdu = ['ہاں','نہیں','رکیں','مجھے مدد چاہیے','مجھے وقفہ چاہیے','دوبارہ کہیں','مجھے تکلیف ہے','میری پوزیشن بدل دیں','مجھے پانی چاہیے','مجھے بات کرنی ہے','میں متفق نہیں ہوں','شکریہ']
-const labels={large:'بڑا متن',contrast:'زیادہ تضاد',back:'آخری حرف ہٹائیں',letters:'کی بورڈ دکھائیں',interval:'ہر انتخاب کے لیے سیکنڈ',scan:'اسکین شروع کریں',hint:'انتخاب کے لیے اسپیس دبائیں۔ روکنے کے لیے ایسکیپ دبائیں۔',speak:'سنائیں',quiet:'آواز بند کریں',erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
+const labels={print:'بورڈ پرنٹ کریں',large:'بڑا متن',contrast:'زیادہ تضاد',back:'آخری حرف ہٹائیں',letters:'کی بورڈ دکھائیں',interval:'ہر انتخاب کے لیے سیکنڈ',scan:'اسکین شروع کریں',hint:'انتخاب کے لیے اسپیس دبائیں۔ روکنے کے لیے ایسکیپ دبائیں۔',speak:'سنائیں',quiet:'آواز بند کریں',erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
 let phrases=english
 const originals={}
 function language(){
@@ -256,6 +262,7 @@ function erase(){
   $('message').textContent=''
   render()
 }
+$('print').onclick=()=>window.print()
 $('erase').onclick=erase
 window.addEventListener('pagehide',erase)
 $('back').onclick=()=>{
