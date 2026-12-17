@@ -51,9 +51,12 @@ summary{font-weight:650;cursor:pointer;padding:1rem 0;min-height:48px;color:var(
 <textarea id="draft" rows="2" autocomplete="off" spellcheck="false" dir="auto" placeholder="Type here or choose a phrase"></textarea>
 <div class="row" id="actions">
 <button id="show" class="primary">Show message</button>
+<button id="speak">Speak</button>
+<button id="quiet">Stop speech</button>
 <button id="undo" disabled>Undo</button>
 <button id="clear">Clear</button>
 </div>
+<div id="status" role="status"></div>
 <details>
 <summary id="custom">Add my own phrase</summary>
 <div class="row"><input id="extra" maxlength="120" aria-labelledby="custom" dir="auto">
@@ -75,7 +78,7 @@ const $ = id => document.getElementById(id)
 const draft = $('draft')
 const english = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
 const urdu = ['ہاں','نہیں','رکیں','مجھے مدد چاہیے','مجھے وقفہ چاہیے','دوبارہ کہیں','مجھے تکلیف ہے','میری پوزیشن بدل دیں','مجھے پانی چاہیے','مجھے بات کرنی ہے','میں متفق نہیں ہوں','شکریہ']
-const labels={erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
+const labels={speak:'سنائیں',quiet:'آواز بند کریں',erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
 let phrases=english
 const originals={}
 function language(){
@@ -99,10 +102,12 @@ function save() {
 }
 draft.addEventListener('beforeinput',save)
 function change(text) {
+  silence()
   if (text!==draft.value) save()
   draft.value=text
 }
 $('undo').onclick=()=>{
+  silence()
   if (past.length) draft.value=past.pop()
   $('undo').disabled=!past.length
 }
@@ -134,7 +139,33 @@ $('reset').onclick=()=>{
   $('extra').value=''
   render()
 }
+const speech=window.speechSynthesis
+let saying=null
+function silence(){
+  if(saying) speech.cancel()
+  saying=null
+  $('status').textContent=''
+}
+$('quiet').onclick=silence
+$('speak').onclick=()=>{
+  silence()
+  if(!draft.value.trim()) return draft.focus()
+  const lang=$('lang').value
+  const voice=speech?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===lang)
+  const problem=()=>{$('status').textContent=lang==='ur'?'مقامی آواز دستیاب نہیں ہے۔ پیغام دکھائیں۔':'Local voice unavailable. Use Show message.'}
+  if(!voice) return problem()
+  const utterance=new SpeechSynthesisUtterance(draft.value)
+  utterance.lang=voice.lang
+  utterance.voice=voice
+  utterance.onerror=()=>{if(saying===utterance) problem()}
+  utterance.onend=()=>{if(saying===utterance) saying=null}
+  saying=utterance
+  speech.speak(utterance)
+}
+draft.addEventListener('input',silence)
+$('lang').addEventListener('change',silence)
 function erase(){
+  silence()
   past.length=0
   draft.value=''
   $('undo').disabled=true
