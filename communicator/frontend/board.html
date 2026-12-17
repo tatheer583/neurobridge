@@ -18,6 +18,7 @@ h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;letter-spacing:-.025em;margi
 h2{font-size:1.15rem;margin:1.6rem 0 .8rem}
 button,select,input,textarea{font:inherit;border-radius:12px;background:white;color:inherit;border:1px solid var(--edge);min-height:48px;padding:.65rem 1rem;max-width:100%}
 button,select{font-weight:650;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
 button:hover{background:#e1efeb}
 button:active{box-shadow:inset 0 0 0 2px var(--teal)}
 :focus-visible{outline:4px solid #ad4700;outline-offset:3px}
@@ -37,6 +38,7 @@ p{color:#405c60}
 <h1><label for="draft" id="title">My message</label></h1>
 <textarea id="draft" rows="2" autocomplete="off" spellcheck="false" dir="auto" placeholder="Type here or choose a phrase"></textarea>
 <div class="row" id="actions">
+<button id="undo" disabled>Undo</button>
 <button id="clear">Clear</button>
 </div>
 <h2 id="quick">Quick phrases</h2>
@@ -48,7 +50,21 @@ p{color:#405c60}
 const $ = id => document.getElementById(id)
 const draft = $('draft')
 const phrases = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
-function change(text) { draft.value = text }
+const past=[]
+function save() {
+  if (past.at(-1)!==draft.value) past.push(draft.value)
+  if (past.length>40) past.shift()
+  $('undo').disabled=!past.length
+}
+draft.addEventListener('beforeinput',save)
+function change(text) {
+  if (text!==draft.value) save()
+  draft.value=text
+}
+$('undo').onclick=()=>{
+  if (past.length) draft.value=past.pop()
+  $('undo').disabled=!past.length
+}
 function append(text) { change([draft.value.trimEnd(),text].filter(Boolean).join(' ')) }
 function render() {
   $('phrases').replaceChildren()
