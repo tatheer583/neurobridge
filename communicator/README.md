@@ -1,32 +1,33 @@
-# Communicator
+# Communication tools
 
-Real-time P300 speller frontend + backend.
+## Use the board without a server
 
-## Run
+Open [board.html](frontend/board.html) directly in a modern browser. A copy of that single file works offline. Choose English or Urdu. You can type, select phrases or open the on-screen keyboard. Switching languages keeps the existing draft. Personal phrases last only for the current session.
 
-From the repository root (with the virtualenv activated):
+- **Show message** opens a large reading view. Back or Escape closes it.
+- **Speak** requests a voice the browser reports as local for the selected language. If none is available, use the reading view. Voice availability and privacy depend on the device. Stop speech cancels playback.
+- **Start scan** cycles through the keyboard toggle, visible choices, message actions and stop control. Select the outlined option with Space or a switch mapped to Space. Change the interval before starting. Escape, Tab, loss of focus or direct interaction stops scanning. A partner may need to set up the switch. This is a single-level scan, so reaching later letters can be slow.
+- **Clear** is reversible with Undo. **Erase session** clears the draft, local undo stack and both custom phrase lists. The page uses no persistent web storage. Device software, input methods, screenshots and print queues may retain information.
+- **Print board** prints the displayed vocabulary, including custom phrases, without the draft. Check the preview before printing.
 
-```powershell
-.venv\Scripts\Activate.ps1
-uvicorn communicator.backend.app:app --reload --port 8000
-```
+This prototype has no emergency service or EEG connection. Keep a trusted means of communication available.
 
-Then open <http://127.0.0.1:8000>.
+## Research dashboard
 
-## What it does
+From the repository root, run `uv run neurobridge serve`. Open [the local dashboard](http://127.0.0.1:8000/) or [the manual board](http://127.0.0.1:8000/board). Keep the server on loopback. It has no authentication. Use invented text when simulating.
 
-- `GET /api/matrix` — the 6×6 speller matrix.
-- `POST /api/decode` — decode a character from 12 row/column target scores.
-- `POST /api/simulate` — demo mode: given a target character, generate a
-  block-randomized row/column sequence and noisy scores, decode, and return the
-  result. The frontend animates the sequence and shows the decoded character.
+Selecting a matrix target starts a synthetic trial. The server receives the target, settings and up to three preceding symbols from the dashboard. The matrix has A–Z, digits 1–9 and underscore for space. The separate manual board supports zero and Unicode. Review the proposed output before adding or discarding it. A low score at the repetition limit is flagged. Stop simulation aborts the pending sequence. No predicted text is spoken automatically.
 
-The decode path is the same logic used by the offline evaluation
-(`paradigms/p300/speller.py`), so the UI exercises the real character decision.
+| Interface | Role |
+| --- | --- |
+| `POST /api/simulate-trial` | Single synthetic trial with optional integer seed |
+| `/ws/speller` | WebSocket sequence frames from the same simulation logic |
+| `GET /api/replay` | Aggregate EXP-03 position results |
+| `GET /api/personalization` | Aggregate EXP-04 setup comparison |
+| `GET /api/benchmarks` | Historical EXP-01 and EXP-02 summaries |
 
-## Connecting real EEG
+For the older score-based API, run `uv run uvicorn communicator.backend.app:app --port 8001`. This separate app serves the classic demo and exposes `/api/matrix`, `/api/decode` and `/api/simulate`. Its codes 1–6 are columns. The native BNCI replay reads 1–6 as rows and checks the file's class labels.
 
-Replace the `/api/simulate` call in `frontend/app.js` with a stream of online
-single-trial target probabilities per stimulus code (from `models/xdawn_lda.py`),
-then call `/api/decode` with the accumulated 12-code score vector. A streaming
-endpoint can be added to `backend/app.py` when hardware integration lands.
+## Browser integration test
+
+With the Python virtual environment set up, Chrome installed and port 18847 free, run `npm install --no-save --package-lock=false playwright-core` and `node tests/browser.cjs` from the repository root. The script runs a temporary loopback server and headless Chrome. It checks the two layouts, editing, switch selection, dashboard results, review and cancellation. Physical switches, screen readers and voice playback require separate evaluation.
