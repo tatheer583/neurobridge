@@ -180,6 +180,7 @@
         <button onclick="runDemoPhrase('I_NEED_WATER')">Demo Suite A (AAC)</button>
         <button class="secondary" onclick="runDemoPhrase('REFERENCE_59X')">Demo Suite B (OOV Agency)</button>
         <button class="secondary" onclick="deleteLast()">Delete last</button>
+        <button class="secondary" onclick="cancelTrial()">Stop simulation</button>
         <button class="secondary" onclick="clearBuffer()">Clear</button>
       </div>
     </section>
@@ -300,9 +301,16 @@
 
     function connectWS() {
       const proto = location.protocol === "https:" ? "wss" : "ws";
-      ws = new WebSocket(`${proto}://${location.host}/ws/speller`);
-      ws.onmessage = (ev) => {
-        const msg = JSON.parse(ev.data);
+      const socket = ws = new WebSocket(`${proto}://${location.host}/ws/speller`);
+      socket.onopen=()=>{if(socket===ws) el('seqBadge').textContent='Ready'}
+      socket.onmessage = (ev) => {
+        if(socket!==ws||!busy) return
+        const msg = JSON.parse(ev.data)
+        if(msg.decision==='error'){
+          cancelTrial()
+          el('seqBadge').textContent=msg.message
+          return
+        }
         document.getElementById("seqBadge").textContent = `Seq ${msg.repetition_k} • ${msg.decision.toUpperCase()}`;
         document.getElementById("mSeq").textContent = `${msg.repetition_k} / 5`;
         document.getElementById("mAlpha").textContent = msg.lm_prior_weight_alpha.toFixed(2);
@@ -318,7 +326,12 @@
           el('review').hidden=false
         }
       };
-      ws.onclose = () => setTimeout(connectWS, 1500);
+      socket.onclose=()=>{
+        if(socket!==ws) return
+        if(busy) { busy=false; resolveCandidate(false) }
+        el('seqBadge').textContent='Reconnecting…'
+        setTimeout(()=>{if(socket===ws) connectWS()},1500)
+      }
     }
 
     function streamTargetChar(ch) {
@@ -349,12 +362,27 @@
       });
     }
 
+    function cancelTrial(){
+      if(busy) {
+        busy=false
+        ws.close()
+        connectWS()
+      }
+      resolveCandidate(false)
+      renderGrid()
+      el('topBars').replaceChildren()
+      for (const id of ['mSeq','mAlpha','mTau']) el(id).textContent='—'
+      el('seqBadge').textContent='Stopped'
+    }
+
     function clearBuffer() {
+      cancelTrial()
       bufferText = "";
       document.getElementById("textBuffer").textContent = "_";
     }
 
     function deleteLast() {
+      cancelTrial()
       bufferText=bufferText.slice(0,-1)
       document.getElementById('textBuffer').textContent=bufferText||'_'
     }
