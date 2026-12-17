@@ -46,3 +46,21 @@ def decisions(probs, budget, threshold=None, abstain=False):
     answers = p[np.arange(len(p)), chosen].argmax(axis=-1)
     answers[rejected] = -1
     return answers, chosen + 1
+
+
+def summarize(truth, answers, used):
+    n = len(truth)
+    answered = int((answers >= 0).sum())
+    correct = int((answers == truth).sum())
+    wrong = answered - correct
+    return dict(
+        attempts=n,
+        correct=correct,
+        wrong=wrong,
+        declined=n - answered,
+        coverage=answered / n,
+        error_if_answered=wrong / answered if answered else None,
+        wrong_per_attempt=wrong / n,
+        correct_per_attempt=correct / n,
+        mean_sequences=float(used.mean()),
+    )
