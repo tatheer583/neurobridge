@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.optimize import minimize_scalar
+from scipy.optimize import minimize, minimize_scalar
 from scipy.special import log_softmax, softmax
 
 
@@ -145,3 +145,32 @@ class TemperatureScaler:
     def entropy(self, probs: np.ndarray) -> np.ndarray:
         p = np.clip(np.asarray(probs, dtype=np.float64), 1e-12, 1.0)
         return -np.sum(p * np.log(p), axis=-1)
+
+
+class AffineCalibration:
+    """Regularized logistic recalibration. Use only source validation logits."""
+
+    def fit(self, logits, y_true):
+        logits, y = _validated(logits, y_true)
+        if logits.shape[1] != 2 or len(np.unique(y)) != 2:
+            raise ValueError("Binary calibration needs both classes")
+        gap = logits[:, 1] - logits[:, 0]
+
+        def loss(params):
+            a, b = params
+            z = a * gap + b
+            return np.mean(np.logaddexp(0, z) - y * z) + 1e-5 * (a * a + b * b)
+
+        fit = minimize(loss, [1.0, 0.0], bounds=[(1e-4, 20), (-20, 20)], method="L-BFGS-B")
+        if not fit.success or not np.isfinite(fit.fun):
+            raise ValueError("Affine calibration failed")
+        self.slope, self.intercept = map(float, fit.x)
+        return self
+
+    def transform(self, logits):
+        if not hasattr(self, "slope"):
+            raise ValueError("Fit the calibrator first")
+        x = np.asarray(logits, dtype=float)
+        if x.ndim != 2 or x.shape[1] != 2 or not np.isfinite(x).all():
+            raise ValueError("Expected finite binary logits")
+        return np.column_stack([np.zeros(len(x)), self.slope * (x[:, 1] - x[:, 0]) + self.intercept])
