@@ -38,6 +38,9 @@ summary{font-weight:650;cursor:pointer;padding:1rem 0;min-height:48px;color:var(
 #erase{margin-top:1.5rem;color:#8a2727}
 .scanning{outline:5px solid #a13900;outline-offset:2px;box-shadow:inset 0 0 0 4px white!important}
 #scan[aria-pressed="true"]:not(.scanning){outline:2px dashed var(--teal)}
+.grid.keyboard{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+.grid.keyboard button{padding:.25rem;text-align:center;min-height:60px}
+#letters{margin-top:1rem}
 </style>
 </head>
 <body>
@@ -70,6 +73,7 @@ summary{font-weight:650;cursor:pointer;padding:1rem 0;min-height:48px;color:var(
 <option>1</option><option selected>1.6</option><option>2.5</option><option>4</option><option>6</option>
 </select></label>
 <span id="hint">Space selects the outlined item. Escape stops scanning.</span></div>
+<button id="letters" aria-pressed="false">Show keyboard</button>
 <h2 id="quick">Quick phrases</h2>
 <div class="grid" id="phrases"></div>
 <button id="erase">Erase session</button>
@@ -85,7 +89,7 @@ const $ = id => document.getElementById(id)
 const draft = $('draft')
 const english = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
 const urdu = ['ہاں','نہیں','رکیں','مجھے مدد چاہیے','مجھے وقفہ چاہیے','دوبارہ کہیں','مجھے تکلیف ہے','میری پوزیشن بدل دیں','مجھے پانی چاہیے','مجھے بات کرنی ہے','میں متفق نہیں ہوں','شکریہ']
-const labels={interval:'ہر انتخاب کے لیے سیکنڈ',scan:'اسکین شروع کریں',hint:'انتخاب کے لیے اسپیس دبائیں۔ روکنے کے لیے ایسکیپ دبائیں۔',speak:'سنائیں',quiet:'آواز بند کریں',erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
+const labels={letters:'کی بورڈ دکھائیں',interval:'ہر انتخاب کے لیے سیکنڈ',scan:'اسکین شروع کریں',hint:'انتخاب کے لیے اسپیس دبائیں۔ روکنے کے لیے ایسکیپ دبائیں۔',speak:'سنائیں',quiet:'آواز بند کریں',erase:'تمام پیغامات مٹائیں',custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
 let phrases=english
 const originals={}
 function language(){
@@ -119,12 +123,25 @@ $('undo').onclick=()=>{
   $('undo').disabled=!past.length
 }
 function append(text) { change([draft.value.trimEnd(),text].filter(Boolean).join(' ')) }
+let keyboard=false
+function toggleKeys(){
+  keyboard=!keyboard
+  render()
+}
+$('letters').onclick=toggleKeys
 function render() {
+  const ur=$('lang').value==='ur'
+  $('letters').setAttribute('aria-pressed',String(keyboard))
+  $('letters').textContent=keyboard?(ur?'جملے دکھائیں':'Show phrases'):(ur?labels.letters:originals.letters)
+  $('quick').textContent=keyboard?(ur?'کی بورڈ':'Keyboard'):(ur?labels.quick:originals.quick)
+  $('phrases').classList.toggle('keyboard',keyboard)
+  const keys=Array.from((ur?'ابتٹثجچحخدڈذرڑزژسشصضطظعغفقکگلمنںوہھءیئےآ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ')+'0123456789'+(ur?'۔؟':'.?'))
+  keys.push(ur?'وقفہ':'Space')
   $('phrases').replaceChildren()
-  for (const text of phrases) {
+  for (const text of keyboard?keys:phrases) {
     const button=document.createElement('button')
     button.textContent=text
-    button.onclick=()=>append(text)
+    button.onclick=()=>keyboard?change(draft.value+(text===keys.at(-1)?' ':text)):append(text)
     $('phrases').append(button)
   }
 }
@@ -181,7 +198,7 @@ function stopScan(){
   $('scan').textContent=$('lang').value==='ur'?labels.scan:originals.scan
 }
 function advance(){
-  const options=[...$('phrases').children,...$('actions').querySelectorAll('button:enabled'),$('scan')]
+  const options=[$('letters'),...$('phrases').children,...$('actions').querySelectorAll('button:enabled'),$('scan')]
   const next=(options.indexOf(current)+1)%options.length
   current?.classList.remove('scanning')
   current=options[next]
