@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import numpy as np
+
 
 def cohort_files(root: Path) -> list[Path]:
     folders = {p.parent for p in root.rglob("008-2014/A01.mat")}
@@ -13,3 +15,12 @@ def cohort_files(root: Path) -> list[Path]:
     if missing:
         raise ValueError(f"Incomplete cohort, missing {missing}")
     return paths
+
+
+def pulse_starts(signal: np.ndarray) -> np.ndarray:
+    x = np.asarray(signal)
+    if x.ndim != 1 or not x.size or not np.isfinite(x).all() or not np.isin(x, np.arange(13)).all():
+        raise ValueError("Expected a vector of flash codes 0..12")
+    if np.any((x[:-1] != 0) & (x[1:] != 0) & (x[:-1] != x[1:])):
+        raise ValueError("Adjacent pulses must have a zero gap")
+    return np.flatnonzero((x > 0) & np.r_[True, x[:-1] == 0])
