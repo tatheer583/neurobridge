@@ -59,5 +59,22 @@ def serve_dashboard(
     uvicorn.run("communicator.backend.server:app", host=host, port=port, reload=False)
 
 
+@app.command("replay")
+def replay(output: str = typer.Option("", help="Create a new aggregate CSV file")):
+    """Run EXP-03 on eight local BNCI 008 recordings. No downloads."""
+    from eeg.data.bnci008 import cohort_files, read_recording
+    from models.evaluation.replay import aggregate, evaluate
+
+    try:
+        with typer.progressbar(cohort_files(get_data_dir(create=False)), label="Reading recordings") as paths:
+            records = [read_recording(p) for p in paths]
+        summary = aggregate(list(evaluate(records)))
+        if output:
+            summary.to_csv(output, index=False, float_format="%.6f", mode="x")
+        typer.echo(summary.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    except (OSError, ValueError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 if __name__ == "__main__":
     app()
