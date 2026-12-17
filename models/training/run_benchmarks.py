@@ -136,7 +136,8 @@ def _try_load_cached_subjects(
                 tmax=tmax,
             )
             loaded.append(ds_set)
-        except Exception:
+        except Exception as exc:
+            console.print(f"[yellow]Skipped {dataset_id} subject {sid} ({type(exc).__name__})[/yellow]")
             continue
     return loaded
 
