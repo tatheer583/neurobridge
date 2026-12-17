@@ -909,8 +909,8 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
             ]
             for pol in policies:
                 for suite_key, sentences in [
-                    ("suite_a_aac", corpora["suite_a_in_distribution_aac"][:5]),
-                    ("suite_b_oov", corpora["suite_b_oov_agency_stress"][:5]),
+                    ("suite_a_aac", corpora["suite_a_in_distribution_aac"]),
+                    ("suite_b_oov", corpora["suite_b_oov_agency_stress"]),
                 ]:
                     res = evaluate_communicator_suite(
                         target_logits=t_pool,
@@ -926,6 +926,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                             "subject": sid,
                             "policy": pol.name,
                             "suite": suite_key,
+                            "corpus_version": corpora["schema_version"],
                             **res,
                         }
                     )
