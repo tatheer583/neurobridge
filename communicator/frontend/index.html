@@ -249,6 +249,7 @@
 
     <section class="card full-span">
       <h2><span>EXP-02 — Closed-Loop BDS & User Agency Audit (Suite A AAC vs. Suite B OOV)</span></h2>
+      <p id="corpus"></p>
       <div style="overflow-x:auto;">
         <table id="exp2Table">
           <thead>
@@ -419,6 +420,7 @@
           <td>${Number(r.inference_ms).toFixed(2)}</td>
         </tr>`).join("") || "<tr><td colspan='10'>Run <code>uv run neurobridge train</code> to populate benchmarks.</td></tr>";
 
+      el('corpus').textContent=b.corpus_version==='1.0'?'Legacy simulation · Only five prompts per suite. Unsupported zeros were removed. These results cannot establish numeric accuracy.':b.corpus_version?'Text suite v'+b.corpus_version:''
       const tb2 = document.querySelector("#exp2Table tbody");
       tb2.innerHTML = (b.exp02 || []).map(r => `
         <tr>

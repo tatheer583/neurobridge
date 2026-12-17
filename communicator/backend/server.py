@@ -137,9 +137,11 @@ def api_benchmarks() -> JSONResponse:
         )
         exp1_summary = agg1.to_dict(orient="records")
 
+    corpus_version = None
     exp2_summary: list[dict[str, Any]] = []
     if exp2_path.exists():
         df2 = pd.read_csv(exp2_path)
+        corpus_version = str(df2["corpus_version"].iloc[0]) if "corpus_version" in df2 and len(df2) else "1.0"
         agg2 = (
             df2.groupby(["dataset", "policy", "suite"], as_index=False)
             .agg(
@@ -157,7 +159,15 @@ def api_benchmarks() -> JSONResponse:
 
     stats = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.exists() else {}
     figs = [f"/figures/{p.name}" for p in sorted(FIGURES_DIR.glob("*.png"))]
-    return JSONResponse({"exp01": exp1_summary, "exp02": exp2_summary, "stats": stats, "figures": figs})
+    return JSONResponse(
+        {
+            "exp01": exp1_summary,
+            "exp02": exp2_summary,
+            "corpus_version": corpus_version,
+            "stats": stats,
+            "figures": figs,
+        }
+    )
 
 
 @app.post("/api/simulate-trial")
