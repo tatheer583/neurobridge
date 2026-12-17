@@ -71,3 +71,18 @@ def fit_source(records, train):
     x = np.concatenate([records[i].features for i in train])
     y = np.concatenate([records[i].targets for i in train])
     return LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto").fit(x, y)
+
+
+def calibrations(decoder, val, test):
+    from models.calibration import AffineCalibration, TemperatureScaler, brier_score, negative_log_likelihood
+
+    source = decoder.predict_log_proba(val.features)
+    raw = decoder.predict_log_proba(test.features)
+    tau = TemperatureScaler().fit(source, val.targets).temperature
+    affine = AffineCalibration().fit(source, val.targets)
+    for name, scores in [("raw", raw), ("temperature", raw / tau), ("affine", affine.transform(raw))]:
+        stats = dict(
+            nll=negative_log_likelihood(scores, test.targets),
+            brier=brier_score(softmax(scores, axis=1), test.targets),
+        )
+        yield name, stats, posteriors(test.codes, scores[:, 1] - scores[:, 0])
