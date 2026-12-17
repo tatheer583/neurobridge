@@ -343,7 +343,15 @@ def evaluate_communicator_suite(
     }
 
 
-def load_aac_corpora() -> dict[str, list[str]]:
+def load_aac_corpora() -> dict[str, Any]:
     """Load Suite A (In-Distribution AAC) and Suite B (OOV Agency Stress Test) corpora."""
     path = METADATA_DIR / "aac_corpora.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data["schema_version"] != "2.0" or list(data["alphabet"]) != SPELLER_ALPHABET:
+        raise ValueError("Unexpected text suite version or alphabet")
+    for key in ("suite_a_in_distribution_aac", "suite_b_oov_agency_stress"):
+        if not data[key] or len(set(data[key])) != len(data[key]):
+            raise ValueError("Empty or repeated prompts")
+        for prompt in data[key]:
+            matrix_text(prompt)
+    return data
