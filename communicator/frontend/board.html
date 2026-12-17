@@ -28,6 +28,10 @@ textarea{width:100%;display:block;resize:vertical;font-size:1.65rem;margin-botto
 .grid button:nth-child(-n+3){background:#d9efe7;border-color:#85bcaf;color:#084b43}
 p{color:#405c60}
 @media(max-width:580px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.grid button{font-size:1.05rem;padding:.6rem}}
+dialog{background:white;color:var(--ink);width:min(92vw,1100px);border:0;border-radius:20px;padding:2rem}
+dialog::backdrop{background:#102e36db}
+#message{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650;font-size:clamp(2rem,7vw,6rem);margin:.4em 0;color:var(--ink)}
+.primary,.primary:hover{background:var(--teal);color:white}
 </style>
 </head>
 <body>
@@ -38,12 +42,17 @@ p{color:#405c60}
 <h1><label for="draft" id="title">My message</label></h1>
 <textarea id="draft" rows="2" autocomplete="off" spellcheck="false" dir="auto" placeholder="Type here or choose a phrase"></textarea>
 <div class="row" id="actions">
+<button id="show" class="primary">Show message</button>
 <button id="undo" disabled>Undo</button>
 <button id="clear">Clear</button>
 </div>
 <h2 id="quick">Quick phrases</h2>
 <div class="grid" id="phrases"></div>
 <p id="note">Practice board · No EEG input or emergency alerts. This page does not save your message.</p>
+<dialog id="display" aria-labelledby="message">
+<button id="close">Back</button>
+<p id="message" dir="auto"></p>
+</dialog>
 </main>
 <script>
 'use strict'
@@ -75,6 +84,13 @@ function render() {
     $('phrases').append(button)
   }
 }
+$('show').onclick=()=>{
+  if (!draft.value.trim()) return draft.focus()
+  $('message').textContent=draft.value
+  $('display').showModal()
+}
+$('close').onclick=()=>$('display').close()
+$('display').onclose=()=>$('message').textContent=''
 $('clear').onclick=()=>change('')
 render()
 </script>
