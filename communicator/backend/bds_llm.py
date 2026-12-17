@@ -169,6 +169,16 @@ class FusionPolicy:
     lm_decay_per_seq: float = 0.0  # Decay LM prior as EEG sequences accumulate
     temperature: float = 1.0  # Online/validation calibration temperature
 
+    def __post_init__(self):
+        if type(self.max_sequences) is not int or not 1 <= self.max_sequences <= 100:
+            raise ValueError("Invalid sequence budget")
+        if not 0 < self.stop_threshold <= 1 or not 0 <= self.risk_ratio <= 1:
+            raise ValueError("Invalid stopping probabilities")
+        if not 0 <= self.lm_alpha_max <= 10 or not 0 <= self.lm_decay_per_seq <= 1:
+            raise ValueError("Invalid language weight or decay")
+        if not 0.1 <= self.temperature <= 100:
+            raise ValueError("Invalid temperature")
+
 
 def simulate_speller_trial(
     intended_char: str,
