@@ -36,3 +36,13 @@ def test_invalid_alignment(config):
 
     with pytest.raises(ValueError):
         OnlineEuclideanAligner(2, **config)
+
+
+def test_failed_epoch_is_not_counted():
+    from eeg.preprocessing.causal import OnlineEuclideanAligner
+
+    align = OnlineEuclideanAligner(2)
+    for x in (np.zeros((2, 0)), np.full((2, 3), np.nan)):
+        with pytest.raises(ValueError):
+            align.transform_and_update(x)
+    assert align.n_seen == 0

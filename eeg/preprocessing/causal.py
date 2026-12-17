@@ -151,6 +151,8 @@ class OnlineEuclideanAligner:
         if x.ndim != 2 or x.shape[0] != self.n_channels:
             raise ValueError(f"Expected shape ({self.n_channels}, n_times), got {x.shape}.")
 
+        if x.shape[1] < 2 or not np.isfinite(x).all():
+            raise ValueError("Expected two or more finite samples per channel")
         cov_t = self._trial_covariance(x)
         self._n_seen += 1
 
