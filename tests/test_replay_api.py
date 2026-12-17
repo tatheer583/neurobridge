@@ -12,3 +12,12 @@ def test_replay_artifact(monkeypatch, tmp_path):
         assert row["attempts"] == row["correct"] + row["wrong"] + row["declined"] == 280
     monkeypatch.setattr(server, "RESULTS_DIR", tmp_path)
     assert client.get("/api/replay").json() == []
+
+
+def test_personalization_summary():
+    data = TestClient(server.app).get("/api/personalization").json()
+    assert len(data) == 14
+    for row in data:
+        assert row["improved"] + row["tied"] + row["worse"] == 8
+        assert row["attempts"] == 160
+        assert row["stimulus_seconds"] == 30 * row["setup_selections"]
