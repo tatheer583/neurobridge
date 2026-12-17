@@ -111,11 +111,15 @@ class TemperatureScaler:
     """Post-hoc / online-adaptable temperature scaling calibrator (Guo et al., 2017).
 
     Scales model logits by ``1 / temperature`` to minimize NLL without altering argmax
-    accuracy while dramatically reducing overconfidence prior to Bayesian Dynamic Stopping.
+    accuracy. Verify calibration on held-out observations.
     """
 
     def __init__(self, temperature: float = 1.0, bounds: tuple[float, float] = (0.1, 10.0)) -> None:
         self.temperature = float(temperature)
+        if not (
+            np.isfinite(self.temperature) and self.temperature > 0 and 0 < bounds[0] < bounds[1] < np.inf
+        ):
+            raise ValueError("Temperature and ordered bounds must be finite and positive")
         self.bounds = bounds
 
     def fit(self, val_logits: np.ndarray, val_y: np.ndarray) -> TemperatureScaler:
@@ -125,6 +129,8 @@ class TemperatureScaler:
             return negative_log_likelihood(logits / tau, y)
 
         res = minimize_scalar(loss, bounds=self.bounds, method="bounded")
+        if not res.success or not np.isfinite(res.fun):
+            raise ValueError("Temperature fit failed")
         self.temperature = float(np.clip(res.x, self.bounds[0], self.bounds[1]))
         return self
 
