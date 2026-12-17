@@ -12,13 +12,9 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from scipy.special import log_softmax, logsumexp
 
 from communicator.backend.bds_llm import (
-    MATRIX_COLS,
-    MATRIX_ROWS,
     SPELLER_ALPHABET,
-    SPELLER_INDEX,
     CharacterLanguageModel,
     FusionPolicy,
     load_aac_corpora,
@@ -162,6 +158,10 @@ def api_benchmarks() -> JSONResponse:
 
 @app.post("/api/simulate-trial")
 def api_simulate_trial(req: TrialRequest) -> dict[str, Any]:
+    return _trial(req)
+
+
+def _trial(req: TrialRequest, trace=None):
     t_pool, nt_pool = _synthetic_calibrated_pools(snr_scale=req.snr_scale)
     ch = req.intended_char.upper()[:1] or "E"
     if ch == " ":
@@ -189,6 +189,7 @@ def api_simulate_trial(req: TrialRequest) -> dict[str, Any]:
             policy=pol,
             lm=_LM,
             rng=rng,
+            trace=trace,
         ),
     )
 
@@ -200,68 +201,37 @@ async def ws_speller(ws: WebSocket) -> None:
     try:
         while True:
             raw_msg = await ws.receive_text()
-            payload = json.loads(raw_msg)
-            intended = str(payload.get("intended_char", "E")).upper().replace(" ", "_")[:1]
-            history = str(payload.get("history", ""))
-            tau = float(payload.get("temperature", 1.4))
-            alpha_max = float(payload.get("lm_alpha_max", 0.55))
-            bounded = bool(payload.get("bounded_lm", True))
-            max_seq = int(payload.get("max_sequences", 5))
-
-            t_pool, nt_pool = _synthetic_calibrated_pools(snr_scale=float(payload.get("snr_scale", 1.6)))
-            rng = np.random.default_rng()
-            target_idx = SPELLER_INDEX.get(intended, 0)
-            t_row, t_col = target_idx // MATRIX_COLS, target_idx % MATRIX_COLS
-
-            n_sym = len(SPELLER_ALPHABET)
-            lm_log_p = _LM.next_char_log_probs(history)
-            eeg_ll = np.zeros(n_sym, dtype=np.float64)
-
-            for seq in range(1, max_seq + 1):
-                for r in range(MATRIX_ROWS):
-                    logit = (
-                        t_pool[rng.integers(0, len(t_pool))]
-                        if r == t_row
-                        else nt_pool[rng.integers(0, len(nt_pool))]
-                    )
-                    lp = log_softmax(logit / max(tau, 0.1))
-                    for c in range(MATRIX_COLS):
-                        eeg_ll[r * MATRIX_COLS + c] += float(lp[1] - lp[0])
-                for c in range(MATRIX_COLS):
-                    logit = (
-                        t_pool[rng.integers(0, len(t_pool))]
-                        if c == t_col
-                        else nt_pool[rng.integers(0, len(nt_pool))]
-                    )
-                    lp = log_softmax(logit / max(tau, 0.1))
-                    for r in range(MATRIX_ROWS):
-                        eeg_ll[r * MATRIX_COLS + c] += float(lp[1] - lp[0])
-
-                alpha_t = max(0.0, alpha_max * (1.0 - (0.18 if bounded else 0.0) * (seq - 1)))
-                log_post = eeg_ll + alpha_t * lm_log_p
-                log_post -= logsumexp(log_post)
-                probs = np.exp(log_post)
-
-                top_idx = np.argsort(probs)[::-1][:5]
-                top_dict = {SPELLER_ALPHABET[i]: round(float(probs[i]), 4) for i in top_idx}
-                best_p = float(probs[top_idx[0]])
-                decision = "emit" if (best_p >= 0.85 or seq == max_seq) else "continue"
-
-                await ws.send_json(
-                    {
-                        "repetition_k": seq,
-                        "decision": decision,
-                        "selected_symbol": SPELLER_ALPHABET[int(top_idx[0])] if decision == "emit" else None,
-                        "top_posteriors": top_dict,
-                        "all_posteriors": [round(float(p), 4) for p in probs],
-                        "lm_prior_weight_alpha": round(alpha_t, 3),
-                        "decoder_temperature_tau": round(tau, 3),
-                        "highlight_row": t_row,
-                        "highlight_col": t_col,
-                    }
+            try:
+                if len(raw_msg) > 16384:
+                    raise ValueError("Message too long")
+                payload = json.loads(raw_msg)
+                if not isinstance(payload, dict):
+                    raise ValueError("Expected an object")
+                if "bounded_lm" in payload:
+                    bounded = payload.pop("bounded_lm")
+                    if type(bounded) is not bool or "policy" in payload:
+                        raise ValueError("Invalid policy")
+                    payload["policy"] = "neurobridge_cal_bounded_lm" if bounded else "naive_unbounded_lm"
+                request = TrialRequest.model_validate(payload)
+            except (ValueError, RecursionError):
+                await ws.send_json({"decision": "error", "message": "Check symbol and simulation settings"})
+                continue
+            frames = []
+            result = _trial(request, frames)
+            for index, frame in enumerate(frames):
+                probs = np.array(frame["all_posteriors"])
+                last = index == len(frames) - 1
+                frame.update(
+                    source="synthetic",
+                    decision="emit" if last else "continue",
+                    selected_symbol=result["emitted"] if last else None,
+                    threshold_met=last and result["threshold_met"],
+                    top_posteriors={
+                        SPELLER_ALPHABET[j]: float(probs[j]) for j in np.argsort(-probs, kind="stable")[:5]
+                    },
                 )
-                if decision == "emit":
-                    break
-                await asyncio.sleep(0.32)
+                await ws.send_json(frame)
+                if not last:
+                    await asyncio.sleep(0.32)
     except WebSocketDisconnect:
         return
