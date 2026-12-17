@@ -83,6 +83,11 @@ def serve_index() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "index.html")
 
 
+@app.get("/board", include_in_schema=False)
+def board() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "board.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     ckpts = sorted(p.name for p in CHECKPOINT_DIR.glob("*")) if CHECKPOINT_DIR.exists() else []
