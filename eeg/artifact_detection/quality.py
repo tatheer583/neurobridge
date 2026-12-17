@@ -29,12 +29,16 @@ class CausalArtifactGate:
     def score_epoch(self, epoch_uv: np.ndarray) -> float:
         """Score an epoch ``(n_channels, n_times)`` in microvolts."""
         x = np.asarray(epoch_uv, dtype=np.float64)
-        if x.ndim != 2 or x.size == 0:
+        if x.ndim != 2 or x.size == 0 or not np.isfinite(x).all():
             return 1.0
 
         ptp = np.ptp(x, axis=1)
         stds = np.std(x, axis=1)
-        kurts = np.abs(kurtosis(x, axis=1, fisher=True, nan_policy="omit"))
+        active = stds >= self.flatline_std_uv
+        if not active.any():
+            return 1.0
+        kurts = np.zeros_like(stds)
+        kurts[active] = np.abs(kurtosis(x[active], axis=1, fisher=True))
 
         amp_ratio = float(np.mean(ptp > self.ptp_threshold_uv))
         flat_ratio = float(np.mean(stds < self.flatline_std_uv))
