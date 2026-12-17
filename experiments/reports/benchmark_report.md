@@ -3,6 +3,8 @@
 > **Generated automatically by `models/training/run_benchmarks.py`**  
 > **Total Runtime:** `4902.0 s` | **Total Subject Evaluations:** `163` (EXP-01) + `160` (EXP-02)
 
+> **Historical run.** EXP-02 used the first five prompts from each v1 suite and silently removed unsupported symbols, including zero. It sampled flash logits with replacement. These figures cannot establish numeric accuracy, message authorship or live performance. The current runner uses all v2 prompts, matches draws by position and retains natural P300 validation prevalence. Treat new runs as a different protocol. See [recorded replay](ordered-replay.md) and [personalization](personalization.md) for separate analyses.
+
 ## 1. EXP-01 — Multi-Platform Cross-Subject Decoding & Calibration Summary
 
 | Dataset | Paradigm | Model | Causal | Alignment | Subj | ROC-AUC | Bal. Acc | ECE Raw | ECE Cal | Infer (ms) |
