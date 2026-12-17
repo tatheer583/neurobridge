@@ -169,12 +169,12 @@
         <span id="seqBadge" class="pill">Ready</span>
       </h2>
       <p>Choose a target to simulate a noisy prediction. No EEG device is connected. Use the manual board for your own words.</p>
-      <div id="textBuffer" class="buffer-box">I_NEED_WATER</div>
+      <div id="textBuffer" role="status" class="buffer-box">_</div>
       <div id="spellerGrid" class="speller-grid"></div>
       <div class="btn-row">
         <button onclick="runDemoPhrase('I_NEED_WATER')">Demo Suite A (AAC)</button>
         <button class="secondary" onclick="runDemoPhrase('REFERENCE_59X')">Demo Suite B (OOV Agency)</button>
-        <button class="speak" onclick="speakBuffer()">Speak Aloud (TTS)</button>
+        <button class="secondary" onclick="deleteLast()">Delete last</button>
         <button class="secondary" onclick="clearBuffer()">Clear</button>
       </div>
     </section>
@@ -254,7 +254,7 @@
 
   <script>
     const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789_".split("");
-    let bufferText = "I_NEED_WATER";
+    let bufferText = "";
     let ws = null;
 
     function syncSliders() {
@@ -334,12 +334,9 @@
       document.getElementById("textBuffer").textContent = "_";
     }
 
-    function speakBuffer() {
-      const spoken = bufferText.replace(/_/g, " ").trim();
-      if (spoken && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(spoken));
-      }
+    function deleteLast() {
+      bufferText=bufferText.slice(0,-1)
+      document.getElementById('textBuffer').textContent=bufferText||'_'
     }
 
     async function runDemoPhrase(phrase) {
