@@ -62,6 +62,14 @@ _AAC_PRIOR_CORPUS = [
 ]
 
 
+def matrix_text(text: str) -> str:
+    """Only ASCII case and literal space may change. Zero is absent from this board."""
+    normalized = text.upper().replace(" ", "_")
+    if not text or not text.isascii() or any(c not in SPELLER_INDEX for c in normalized):
+        raise ValueError("Use A-Z, 1-9 and space or underscore on the 6 by 6 board")
+    return normalized
+
+
 def levenshtein_distance(a: str, b: str) -> int:
     """Exact Levenshtein character edit distance for Character Error Rate (CER)."""
     if a == b:
@@ -175,7 +183,10 @@ def simulate_speller_trial(
 ) -> dict[str, Any]:
     """Simulate one 6x6 P300 character selection with real subject EEG flash logits."""
     t0 = time.perf_counter()
-    target_idx = SPELLER_INDEX.get(intended_char, SPELLER_INDEX["_"])
+    intended_char = matrix_text(intended_char)
+    if len(intended_char) != 1:
+        raise ValueError("Expected a single target")
+    target_idx = SPELLER_INDEX[intended_char]
     target_row = target_idx // MATRIX_COLS
     target_col = target_idx % MATRIX_COLS
 
@@ -286,8 +297,7 @@ def evaluate_communicator_suite(
     compute_ms_list: list[float] = []
 
     for sent in sentences:
-        norm = sent.upper().replace(" ", "_")
-        norm = "".join(c for c in norm if c in SPELLER_INDEX)
+        norm = matrix_text(sent)
         typed_history = ""
         for ch in norm:
             res = simulate_speller_trial(
