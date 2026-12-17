@@ -167,12 +167,14 @@ def api_simulate_trial(req: TrialRequest) -> dict[str, Any]:
     pol = FusionPolicy(
         name=req.policy,
         dynamic_stopping=req.policy != "fixed_5seq_eeg",
-        max_sequences=req.max_sequences,
+        max_sequences=5 if req.policy == "fixed_5seq_eeg" else req.max_sequences,
         stop_threshold=0.85,
         use_lm="lm" in req.policy,
         lm_alpha_max=req.lm_alpha_max if "lm" in req.policy else 0.0,
-        lm_decay_per_seq=0.18 if "bounded" in req.policy else 0.0,
-        temperature=req.temperature if "cal" in req.policy or "neurobridge" in req.policy else 1.0,
+        lm_decay_per_seq=0.18 if req.policy == "neurobridge_cal_bounded_lm" else 0.0,
+        temperature=req.temperature
+        if req.policy in ("cal_bds_eeg", "neurobridge_cal_bounded_lm", "fixed_5seq_eeg")
+        else 1.0,
     )
     rng = np.random.default_rng()
     return simulate_speller_trial(
