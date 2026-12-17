@@ -21,7 +21,7 @@ from communicator.backend.bds_llm import (
     matrix_text,
     simulate_speller_trial,
 )
-from eeg.data.registry import REPO_ROOT, get_data_dir, load_platform_ecosystem, load_registry
+from eeg.data.registry import REPO_ROOT, load_platform_ecosystem, load_registry
 
 FRONTEND_DIR = REPO_ROOT / "communicator" / "frontend"
 RESULTS_DIR = REPO_ROOT / "experiments" / "results"
@@ -33,8 +33,8 @@ app = FastAPI(
     version="0.1.0",
     description="Calibration-free, uncertainty-calibrated Brain-to-LLM BCI research platform.",
 )
-FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
+if FIGURES_DIR.is_dir():
+    app.mount("/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
 
 _LM = CharacterLanguageModel()
 
@@ -85,7 +85,6 @@ def serve_index() -> FileResponse:
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    data_dir = get_data_dir(create=False)
     ckpts = sorted(p.name for p in CHECKPOINT_DIR.glob("*")) if CHECKPOINT_DIR.exists() else []
     exp1_exists = (RESULTS_DIR / "exp01_cross_subject_benchmark.csv").exists()
     exp2_exists = (RESULTS_DIR / "exp02_communicator_simulation.csv").exists()
@@ -93,8 +92,8 @@ def health() -> dict[str, Any]:
         "status": "ok",
         "service": "neurobridge",
         "version": "0.1.0",
-        "data_dir": str(data_dir),
-        "trained_checkpoints": ckpts,
+        "checkpoint_count": len(ckpts),
+        "simulation_only": True,
         "benchmarks_available": {"exp01": exp1_exists, "exp02": exp2_exists},
     }
 

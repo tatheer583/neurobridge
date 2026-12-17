@@ -33,3 +33,8 @@ def test_socket():
         assert frame["selected_symbol"] == http["emitted"]
         assert max(frame["all_posteriors"]) == http["max_posterior"]
         assert frame["threshold_met"] == http["threshold_met"]
+
+
+def test_public_health():
+    health = client.get("/api/health").json()
+    assert health["simulation_only"] and "data_dir" not in health and "trained_checkpoints" not in health

@@ -341,8 +341,8 @@
 
     async function loadDashboardData() {
       const h = await fetch("/api/health").then(r => r.json());
-      document.getElementById("healthStatus").textContent = `FastAPI Live • ${h.trained_checkpoints.length} Checkpoints`;
-      document.getElementById("ckptCount").textContent = `${h.trained_checkpoints.length} Saved Models`;
+      document.getElementById("healthStatus").textContent = `FastAPI Live • ${h.checkpoint_count} Checkpoints`;
+      document.getElementById("ckptCount").textContent = `${h.checkpoint_count} Saved Models`;
 
       const b = await fetch("/api/benchmarks").then(r => r.json());
       const tb1 = document.querySelector("#exp1Table tbody");
