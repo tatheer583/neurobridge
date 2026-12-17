@@ -1,8 +1,10 @@
 """Native BNCI 2014-008 reader for chronological position replay."""
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from scipy.io import loadmat
 
 from eeg.preprocessing.causal import CausalBandpassFilter
 
@@ -61,3 +63,28 @@ def flash_features(signal, starts):
     filtered = filt.process(x.T).T
     epochs = filtered[starts[:, None] + np.arange(192)]
     return epochs.reshape(len(starts), 16, 12, 8).mean(axis=2).reshape(len(starts), 128)
+
+
+@dataclass(frozen=True)
+class Recording:
+    features: np.ndarray
+    targets: np.ndarray
+    codes: np.ndarray
+    truth: np.ndarray
+
+
+def read_recording(path: Path) -> Recording:
+    raw = loadmat(path, simplify_cells=True)["data"]
+    if list(raw["channels"]) != "Fz Cz Pz Oz P3 P4 PO7 PO8".split():
+        raise ValueError("Unexpected EEG channel order")
+    names = [f"{group}{i}" for group in ("Row", "Col") for i in range(1, 7)]
+    if list(raw["classes_stim"]) != names or list(raw["classes"]) != ["NonTarget", "Target"]:
+        raise ValueError("Unexpected BNCI label order")
+    stim = raw["y_stim"]
+    y = raw["y"]
+    if len(stim) != len(raw["X"]) or y.shape != stim.shape or not np.array_equal(stim != 0, y != 0):
+        raise ValueError("Misaligned EEG and markers")
+    starts, codes = ordered_events(stim, raw["trial"])
+    labels = y[starts]
+    truth = target_positions(codes, labels.reshape(codes.shape))
+    return Recording(flash_features(raw["X"], starts), (labels == 2).astype(int), codes, truth)
