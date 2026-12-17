@@ -64,6 +64,8 @@ class CausalBandpassFilter:
         x = np.asarray(chunk, dtype=np.float64)
         if x.ndim != 2 or x.shape[0] != self.n_channels:
             raise ValueError(f"Expected shape ({self.n_channels}, n_samples), got {x.shape}.")
+        if not np.isfinite(x).all():
+            raise ValueError("Nonfinite filter input")
         if x.shape[1] == 0:
             return x.astype(np.float32)
 
