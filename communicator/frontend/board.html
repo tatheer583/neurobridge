@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>NeuroBridge · Communication board</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#102e36;--teal:#075e57;--edge:#b4c8c5;--paper:#f3f6f3}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:clamp(14px,3vw,36px)}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+header{margin-bottom:1.8rem}
+.brand{font-weight:750;font-size:1.25rem;display:flex;gap:.6rem;align-items:center}
+.logo{background:var(--teal);padding:7px;border-radius:12px}
+h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;letter-spacing:-.025em;margin:.85rem 0}
+h2{font-size:1.15rem;margin:1.6rem 0 .8rem}
+button,select,input,textarea{font:inherit;border-radius:12px;background:white;color:inherit;border:1px solid var(--edge);min-height:48px;padding:.65rem 1rem;max-width:100%}
+button,select{font-weight:650;cursor:pointer}
+button:hover{background:#e1efeb}
+button:active{box-shadow:inset 0 0 0 2px var(--teal)}
+:focus-visible{outline:4px solid #ad4700;outline-offset:3px}
+textarea{width:100%;display:block;resize:vertical;font-size:1.65rem;margin-bottom:.9rem;padding:1rem;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.grid button{min-height:84px;text-align:start;font-size:1.2rem;overflow-wrap:anywhere;box-shadow:0 3px 0 #102e3610}
+.grid button:nth-child(-n+3){background:#d9efe7;border-color:#85bcaf;color:#084b43}
+p{color:#405c60}
+@media(max-width:580px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.grid button{font-size:1.05rem;padding:.6rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg class="logo" width="40" height="40" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 14h5l3-10 5 18 3-12 2 4h4" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>NeuroBridge</div>
+</header>
+<h1><label for="draft" id="title">My message</label></h1>
+<textarea id="draft" rows="2" autocomplete="off" spellcheck="false" dir="auto" placeholder="Type here or choose a phrase"></textarea>
+<div class="row" id="actions">
+<button id="clear">Clear</button>
+</div>
+<h2 id="quick">Quick phrases</h2>
+<div class="grid" id="phrases"></div>
+<p id="note">Practice board · No EEG input or emergency alerts. This page does not save your message.</p>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const draft = $('draft')
+const phrases = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
+function change(text) { draft.value = text }
+function append(text) { change([draft.value.trimEnd(),text].filter(Boolean).join(' ')) }
+function render() {
+  $('phrases').replaceChildren()
+  for (const text of phrases) {
+    const button=document.createElement('button')
+    button.textContent=text
+    button.onclick=()=>append(text)
+    $('phrases').append(button)
+  }
+}
+$('clear').onclick=()=>change('')
+render()
+</script>
+</body>
+</html>
