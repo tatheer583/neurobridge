@@ -22,6 +22,8 @@ class CausalArtifactGate:
         flatline_std_uv: float = 0.5,
         kurtosis_threshold: float = 8.0,
     ) -> None:
+        if not all(0 < x < np.inf for x in (ptp_threshold_uv, flatline_std_uv, kurtosis_threshold)):
+            raise ValueError("Quality thresholds must be finite and positive")
         self.ptp_threshold_uv = float(ptp_threshold_uv)
         self.flatline_std_uv = float(flatline_std_uv)
         self.kurtosis_threshold = float(kurtosis_threshold)
@@ -49,4 +51,6 @@ class CausalArtifactGate:
 
     def score_batch(self, epochs_uv: np.ndarray) -> np.ndarray:
         """Score a batch of epochs ``(n_epochs, n_channels, n_times)``."""
+        if np.ndim(epochs_uv) != 3:
+            raise ValueError("Expected epochs by channels by time")
         return np.array([self.score_epoch(ep) for ep in epochs_uv], dtype=np.float32)
