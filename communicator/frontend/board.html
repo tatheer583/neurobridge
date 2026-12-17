@@ -33,6 +33,8 @@ dialog::backdrop{background:#102e36db}
 #message{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650;font-size:clamp(2rem,7vw,6rem);margin:.4em 0;color:var(--ink)}
 .primary,.primary:hover{background:var(--teal);color:white}
 :lang(ur){line-height:1.85}
+summary{font-weight:650;cursor:pointer;padding:1rem 0;min-height:48px;color:var(--teal)}
+#extra{flex:1;min-width:10rem}
 </style>
 </head>
 <body>
@@ -51,6 +53,12 @@ dialog::backdrop{background:#102e36db}
 <button id="undo" disabled>Undo</button>
 <button id="clear">Clear</button>
 </div>
+<details>
+<summary id="custom">Add my own phrase</summary>
+<div class="row"><input id="extra" maxlength="120" aria-labelledby="custom" dir="auto">
+<button id="add">Add phrase</button>
+<button id="reset">Remove my phrases</button></div>
+</details>
 <h2 id="quick">Quick phrases</h2>
 <div class="grid" id="phrases"></div>
 <p id="note">Practice board · No EEG input or emergency alerts. This page does not save your message.</p>
@@ -65,7 +73,7 @@ const $ = id => document.getElementById(id)
 const draft = $('draft')
 const english = ['Yes','No','Wait','I need help','I need a break','Please repeat','I am uncomfortable','Please reposition me','I need water','I want to talk','I disagree','Thank you']
 const urdu = ['ہاں','نہیں','رکیں','مجھے مدد چاہیے','مجھے وقفہ چاہیے','دوبارہ کہیں','مجھے تکلیف ہے','میری پوزیشن بدل دیں','مجھے پانی چاہیے','مجھے بات کرنی ہے','میں متفق نہیں ہوں','شکریہ']
-const labels={title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
+const labels={custom:'اپنا جملہ شامل کریں',add:'شامل کریں',reset:'میرے جملے ہٹائیں',title:'میرا پیغام',quick:'فوری جملے',show:'پیغام دکھائیں',undo:'واپس کریں',clear:'صاف کریں',close:'واپس',note:'مشق کے لیے۔ یہ صفحہ پیغام محفوظ نہیں کرتا۔ یہ ایمرجنسی سروس نہیں ہے اور ای ای جی سے منسلک نہیں ہے۔'}
 let phrases=english
 const originals={}
 function language(){
@@ -113,6 +121,17 @@ $('show').onclick=()=>{
 }
 $('close').onclick=()=>$('display').close()
 $('display').onclose=()=>$('message').textContent=''
+$('add').onclick=()=>{
+  const text=$('extra').value.trim()
+  if (text&&!phrases.includes(text)) phrases.push(text)
+  $('extra').value=''
+  render()
+}
+$('reset').onclick=()=>{
+  phrases.splice(12)
+  $('extra').value=''
+  render()
+}
 $('clear').onclick=()=>change('')
 language()
 </script>
