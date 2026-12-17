@@ -38,3 +38,12 @@ def test_socket():
 def test_public_health():
     health = client.get("/api/health").json()
     assert health["simulation_only"] and "data_dir" not in health and "trained_checkpoints" not in health
+
+
+def test_classic():
+    from communicator.backend.app import app as classic
+
+    old = TestClient(classic)
+    assert "Classic" in old.get("/").text
+    assert old.post("/api/simulate", json={"target": "Q", "noise": 0}).json()["predicted"] == "Q"
+    assert old.post("/api/simulate", json={"noise": -1}).status_code == 422
