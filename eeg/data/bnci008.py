@@ -36,3 +36,15 @@ def ordered_events(stim, trial):
     if not np.all(np.diff(starts.reshape(35, 120), axis=1) == 64):
         raise ValueError("Unexpected intra-trial spacing at 256 Hz")
     return starts, codes.astype(int) - 1
+
+
+def target_positions(codes, labels):
+    """Recover one zero-based cell per selection using labels only for scoring."""
+    if codes.shape != labels.shape or not np.isin(labels, [1, 2]).all():
+        raise ValueError("Missing or invalid target markers")
+    ordered = np.take_along_axis(labels, codes.argsort(axis=-1), axis=-1)
+    mask = (ordered == 2).reshape(len(codes), -1, 2, 6)
+    if not np.all(mask.sum(axis=-1) == 1) or not np.all(mask == mask[:, :1]):
+        raise ValueError("Target row and column must remain constant inside a selection")
+    row, col = mask[:, 0].argmax(axis=-1).T
+    return row * 6 + col
