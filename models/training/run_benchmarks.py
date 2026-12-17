@@ -166,9 +166,7 @@ def _loso_eval_p300(
         X_tr_raw = np.concatenate([aligned_map[s.subject_id] for s in fit_pool], axis=0)
         y_tr_raw = np.concatenate([s.y for s in fit_pool], axis=0)
         X_tr, y_tr = _stratified_train_cap(X_tr_raw, y_tr_raw, max_samples=3200, seed=42 + test_idx)
-        X_va, y_va = _stratified_train_cap(
-            aligned_map[val_s.subject_id], val_s.y, max_samples=1200, seed=100 + test_idx
-        )
+        X_va, y_va = aligned_map[val_s.subject_id], val_s.y
         # Evaluation ALWAYS runs on 100% of untouched held-out subject epochs
         X_te = aligned_map[test_s.subject_id]
         y_te = test_s.y
@@ -226,9 +224,7 @@ def _loso_eval_p300(
             np.concatenate([s.y for s in subjects[:-1]], axis=0),
             max_samples=4000,
         )
-        X_v, y_v = _stratified_train_cap(
-            aligned_map[subjects[-1].subject_id], subjects[-1].y, max_samples=1200
-        )
+        X_v, y_v = aligned_map[subjects[-1].subject_id], subjects[-1].y
         if model_kind == "xdawn_rg":
             final_dec = XDawnRiemannianDecoder(nfilter=4).fit(X_all, y_all)
         else:
@@ -420,7 +416,7 @@ def _healthy_to_als_transfer(
         X_tr_raw = np.concatenate(h_aligned[:-1], axis=0)
         y_tr_raw = np.concatenate([s.y for s in healthy_subjects[:-1]], axis=0)
         X_tr, y_tr = _stratified_train_cap(X_tr_raw, y_tr_raw, max_samples=3200)
-        X_va, y_va = _stratified_train_cap(h_aligned[-1], healthy_subjects[-1].y, max_samples=1200)
+        X_va, y_va = h_aligned[-1], healthy_subjects[-1].y
 
         min_t = min(X_tr.shape[2], min(s.X.shape[2] for s in als_subjects))
         X_tr = X_tr[:, :, :min_t]
