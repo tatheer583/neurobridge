@@ -150,6 +150,16 @@
     .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
     .fig-grid img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
   button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffe275;outline-offset:3px}
+  @media(max-width:600px){
+      main,header{padding:12px;grid-template-columns:minmax(0,1fr)}
+      header{position:static}
+      .card{padding:10px;min-width:0}
+      .speller-grid{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}
+      .controls,.fig-grid{grid-template-columns:minmax(0,1fr)}
+      .cell .prob{font-size:.62rem}
+      button{min-height:44px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}.cell:hover{transform:none}}
   </style>
 </head>
 <body>
