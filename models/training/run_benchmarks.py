@@ -77,6 +77,15 @@ PHYSIO_MOTOR_16CH = [
 ]
 
 
+def _matched(a, b):
+    return (
+        len(a) >= 2
+        and a["subject"].is_unique
+        and b["subject"].is_unique
+        and a["subject"].tolist() == b["subject"].tolist()
+    )
+
+
 def _stratified_train_cap(
     X: np.ndarray,
     y: np.ndarray,
@@ -943,7 +952,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
             & (exp1_df["model"] == "riemannian_ts")
             & (exp1_df["alignment"] == "causal_oea")
         ].sort_values("subject")
-        if len(mi_none) == len(mi_oea) and len(mi_oea) >= 2:
+        if _matched(mi_none, mi_oea):
             stats_summary["H1_mi_causal_oea_vs_none_bal_acc"] = paired_wilcoxon_report(
                 mi_none["balanced_accuracy"].to_numpy(), mi_oea["balanced_accuracy"].to_numpy()
             )
@@ -968,7 +977,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
             & (exp2_df["suite"] == "suite_b_oov")
             & (exp2_df["policy"] == "neurobridge_cal_bounded_lm")
         ].sort_values("subject")
-        if len(sub_naive) == len(sub_nb) and len(sub_nb) >= 2:
+        if _matched(sub_naive, sub_nb):
             stats_summary["H3_oov_cer_naive_vs_neurobridge"] = paired_wilcoxon_report(
                 sub_naive["cer"].to_numpy(), sub_nb["cer"].to_numpy()
             )
