@@ -87,3 +87,21 @@ def test_stop_decisions():
     assert stats["coverage"] == stats["correct_per_attempt"] == 0.5
     assert stats["mean_sequences"] == 2.5
     assert summarize(np.array([1, 0]), *decisions(p, 3, 1, True))["error_if_answered"] is None
+
+
+def test_synthetic_folds():
+    from eeg.data.bnci008 import Recording
+    from models.evaluation.replay import aggregate, evaluate
+
+    codes = np.tile(np.arange(12), (4, 10, 1))
+    y = np.isin(codes, [1, 8]).ravel().astype(int)
+    rng = np.random.default_rng(3)
+    records = [
+        Recording(rng.normal(size=(len(y), 3)) + y[:, None], y, codes, np.full(4, 8)) for _ in range(3)
+    ]
+    rows = list(evaluate(records))
+    result = aggregate(rows)
+    assert len(result) == 18 and (result.people == 3).all()
+    assert (result.correct + result.wrong + result.declined == 12).all()
+    with pytest.raises(ValueError, match="Duplicate"):
+        aggregate(rows + rows[:1])
