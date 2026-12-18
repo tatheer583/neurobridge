@@ -4,7 +4,7 @@ from communicator.backend import server
 
 
 def test_replay_artifact(monkeypatch, tmp_path):
-    client = TestClient(server.app)
+    client = TestClient(server.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001))
     rows = client.get("/api/replay").json()
     assert len(rows) == 18
     for row in rows:
@@ -15,7 +15,7 @@ def test_replay_artifact(monkeypatch, tmp_path):
 
 
 def test_personalization_summary():
-    data = TestClient(server.app).get("/api/personalization").json()
+    data = TestClient(server.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001)).get("/api/personalization").json()
     assert len(data) == 14
     for row in data:
         assert row["improved"] + row["tied"] + row["worse"] == 8

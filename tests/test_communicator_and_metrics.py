@@ -86,7 +86,7 @@ def test_bds_bounded_lm_preserves_oov_agency() -> None:
 
 def test_fastapi_dashboard_and_endpoints() -> None:
     """Verify FastAPI serves the modern UI and all JSON/simulation APIs."""
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001))
     r_root = client.get("/")
     assert r_root.status_code == 200
     assert "NeuroBridge" in r_root.text

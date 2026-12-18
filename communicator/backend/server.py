@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import secrets
 from typing import Any, Literal
 
 import numpy as np
@@ -21,6 +22,7 @@ from communicator.backend.bds_llm import (
     matrix_text,
     simulate_speller_trial,
 )
+from communicator.backend.local import LocalResearchOnly
 from eeg.data.registry import (
     REFERENCE_ROOT,
     REPO_ROOT,
@@ -43,10 +45,12 @@ def benchmark_results():
     return RESULTS_DIR if REFERENCE else BENCHMARK_ROOT / "results"
 
 app = FastAPI(
-    title="NeuroBridge Real-Time BCI Communicator",
+    title="NeuroBridge Research Simulator",
     version="0.1.0",
     description="Synthetic P300 simulator and offline benchmark summaries.",
 )
+app.add_middleware(LocalResearchOnly)
+_SOCKET_TOKEN = secrets.token_urlsafe(32)
 if FIGURES_DIR.is_dir():
     app.mount("/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
 
@@ -94,7 +98,9 @@ def _synthetic_calibrated_pools(snr_scale: float = 1.6, seed: int = 42) -> tuple
 
 @app.get("/", include_in_schema=False)
 def serve_index() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "index.html")
+    response = FileResponse(FRONTEND_DIR / "index.html", headers={"Cache-Control": "no-store"})
+    response.set_cookie("nb_simulator", _SOCKET_TOKEN, path="/ws/speller", httponly=True, samesite="strict")
+    return response
 
 
 @app.get("/board", include_in_schema=False)
@@ -235,7 +241,11 @@ def _trial(req: TrialRequest, trace=None):
 
 @app.websocket("/ws/speller")
 async def ws_speller(ws: WebSocket) -> None:
-    """Stream sequence-by-sequence Bayesian Dynamic Stopping posterior updates to the live UI."""
+    """Stream synthetic evidence only to a browser that opened this simulator."""
+    token = ws.cookies.get("nb_simulator", "")
+    if not token.isascii() or not secrets.compare_digest(token, _SOCKET_TOKEN):
+        await ws.close(code=1008)
+        return
     await ws.accept()
     try:
         while True:

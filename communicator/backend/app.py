@@ -15,9 +15,9 @@ import os
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, FiniteFloat
 
+from communicator.backend.local import LocalResearchOnly
 from paradigms.p300.sequence import make_sequence
 from paradigms.p300.speller import (
     CHARS,
@@ -29,6 +29,7 @@ from paradigms.p300.speller import (
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
 
 app = FastAPI(title="NeuroBridge Communicator", version="0.1.0")
+app.add_middleware(LocalResearchOnly)
 
 
 class DecodeRequest(BaseModel):
@@ -46,8 +47,14 @@ def _decode_detail(scores):
     scores = np.asarray(scores, dtype=float)
     col_code = 1 + int(np.argmax(scores[:6]))
     row_code = 7 + int(np.argmax(scores[6:]))
+    tied = any(np.count_nonzero(group == group.max()) > 1 for group in (scores[:6], scores[6:]))
+    legacy = decode_from_code_scores(scores)
     return {
-        "char": decode_from_code_scores(scores),
+        # Preserve the classic forced-choice result only for legacy consumers.
+        "char": legacy,
+        "decision": "abstain" if tied else "propose",
+        "selected_symbol": None if tied else legacy,
+        "reason": "tied_scores" if tied else None,
         "col_code": col_code,
         "row_code": row_code,
     }
@@ -55,7 +62,7 @@ def _decode_detail(scores):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "neurobridge-communicator"}
+    return {"status": "ok", "service": "neurobridge-communicator", "simulation_only": True}
 
 
 @app.get("/api/matrix")
@@ -91,6 +98,9 @@ def simulate(req: SimulateRequest):
     result = _decode_detail(scores)
     return {
         "target": target,
+        "source": "synthetic",
+        "decision": result["decision"],
+        "selected_symbol": result["selected_symbol"],
         "predicted": result["char"],
         "correct": result["char"] == target,
         "col_code": result["col_code"],
@@ -106,7 +116,9 @@ def index():
     return FileResponse(os.path.join(FRONTEND_DIR, "classic.html"))
 
 
-app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+@app.get("/static/style.css", include_in_schema=False)
+def stylesheet():
+    return FileResponse(os.path.join(FRONTEND_DIR, "style.css"))
 
 
 if __name__ == "__main__":

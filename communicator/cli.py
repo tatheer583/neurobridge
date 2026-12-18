@@ -6,6 +6,7 @@ import typer
 from rich.console import Console
 from rich.panel import Panel
 
+from communicator.backend.local import LOCAL_HOSTS
 from eeg.data.download import app as data_app
 from eeg.data.registry import REFERENCE_ROOT, WORK_ROOT, benchmark_root, get_data_dir, load_registry
 
@@ -54,11 +55,13 @@ def serve_dashboard(
     host: str = typer.Option("127.0.0.1", "--host", help="Bind host."),
     port: int = typer.Option(8000, "--port", "-p", help="Bind port."),
 ) -> None:
-    """Launch the NeuroBridge FastAPI + WebSocket Real-Time Communicator & Analytics Dashboard."""
+    """Launch the local research simulator and offline study dashboard."""
+    if host not in LOCAL_HOSTS:
+        raise typer.BadParameter("The research simulator accepts loopback hosts only")
     import uvicorn
 
     console.print(f"[bold green]Launching NeuroBridge Dashboard[/bold green] at http://{host}:{port}")
-    uvicorn.run("communicator.backend.server:app", host=host, port=port, reload=False)
+    uvicorn.run("communicator.backend.server:app", host=host, port=port, reload=False, proxy_headers=False)
 
 
 @app.command("personalize")

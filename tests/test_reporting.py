@@ -54,7 +54,11 @@ def test_coverage_reaches_json(tmp_path, monkeypatch, aucs):
     )
     frame.to_csv(tmp_path / "exp01_cross_subject_benchmark.csv", index=False)
     monkeypatch.setattr(server, "RESULTS_DIR", tmp_path)
-    (row,) = TestClient(server.app).get("/api/benchmarks").json()["exp01"]
+    (row,) = (
+        TestClient(server.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001))
+        .get("/api/benchmarks")
+        .json()["exp01"]
+    )
     assert row["roc_auc"] == aucs[1]
     assert row["auc_valid"] == int(aucs[1] is not None)
     assert row["auc_total"] == 2

@@ -29,7 +29,7 @@ def main():
 
             assert Path(server.__file__).is_relative_to(root)
             assert Path(registry.__file__).is_relative_to(root)
-            client = TestClient(server.app)
+            client = TestClient(server.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001))
             for path in ("/", "/board", "/api/health"):
                 assert client.get(path).status_code == 200
             data = client.get("/api/datasets").json()
