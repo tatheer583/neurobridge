@@ -29,3 +29,13 @@ jobs:
         run: |
           uv build --wheel
           uv run python -I tests/check_wheel.py dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the offline board and workspace in Chrome
+        run: |
+          npm ci --ignore-scripts
+          npm test

@@ -1,0 +1,11 @@
+{
+  "name": "neurobridge-browser-checks",
+  "private": true,
+  "scripts": {
+    "test": "node tests/browser.cjs && node tests/workspace.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.12.1",
+    "playwright-core": "1.66.0"
+  }
+}
