@@ -217,7 +217,7 @@
           Fusion Policy
           <select id="boundedSelect">
             <option value="true" selected>Decaying language weight</option>
-            <option value="false">Naive Unbounded LM Fusion</option>
+            <option value="false">Constant LM weight (simulation)</option>
           </select>
         </label>
       </div>
@@ -254,15 +254,16 @@
     </section>
     <section class="card full-span">
       <h2>
-        <span>EXP-01 — Trained Multi-Platform Cross-Subject Decoding & Calibration</span>
+        <span>EXP-01 — Historical offline benchmarks</span>
         <span id="ckptCount" class="pill">Multi-Platform Benchmarks</span>
       </h2>
       <div style="overflow-x:auto;">
+        <p>Historical filter labels describe the requested settings. Resampled runs could use future samples and some channel selections differed from the request. These results do not validate live use.</p>
         <table id="exp1Table">
           <thead>
             <tr>
               <th>Dataset</th><th>Paradigm</th><th>Model</th><th>Causal</th><th>Alignment</th>
-              <th>Subj</th><th>ROC-AUC</th><th>Bal. Acc</th><th>ECE Raw → Cal</th><th>Infer (ms)</th>
+              <th>Subj</th><th>ROC-AUC (valid / total)</th><th>Bal. Acc</th><th>ECE Raw → Cal</th><th>Infer (ms)</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -434,7 +435,7 @@
     }
     async function loadDashboardData() {
       const h = await fetch("/api/health").then(r => r.json());
-      document.getElementById("healthStatus").textContent = `FastAPI Live • ${h.checkpoint_count} Checkpoints`;
+      document.getElementById("healthStatus").textContent = `Local simulator • ${h.checkpoint_count} Checkpoints`;
       document.getElementById("ckptCount").textContent = `${h.checkpoint_count} Saved Models`;
 
       const b = await fetch("/api/benchmarks").then(r => r.json());
@@ -443,7 +444,7 @@
         <tr>
           <td><code>${escapeLabel(r.dataset)}</code></td><td>${escapeLabel(r.paradigm)}</td><td><code>${escapeLabel(r.model)}</code></td>
           <td>${escapeLabel(r.causal_filter)}</td><td><code>${escapeLabel(r.alignment)}</code></td><td>${escapeLabel(r.n_subjects)}</td>
-          <td><strong>${Number(r.roc_auc).toFixed(3)}</strong></td><td>${Number(r.balanced_accuracy).toFixed(3)}</td>
+          <td><strong>${Number.isFinite(r.roc_auc) ? r.roc_auc.toFixed(3) : "Unavailable"}</strong> (${Number(r.auc_valid)}/${Number(r.auc_total)})</td><td>${Number(r.balanced_accuracy).toFixed(3)}</td>
           <td>${Number(r.ece_raw).toFixed(3)} → <strong>${Number(r.ece_cal).toFixed(3)}</strong></td>
           <td>${Number(r.inference_ms).toFixed(2)}</td>
         </tr>`).join("") || "<tr><td colspan='10'>Run <code>uv run neurobridge train</code> to populate benchmarks.</td></tr>";

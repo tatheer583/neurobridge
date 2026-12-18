@@ -17,9 +17,13 @@ def single_trial_auc(y, scores):
     """ROC-AUC for target vs. non-target single-trial detection."""
     from sklearn.metrics import roc_auc_score
 
-    y = np.asarray(y).astype(int)
+    y, scores = np.asarray(y), np.asarray(scores, dtype=float)
+    if y.ndim != 1 or not len(y) or scores.shape != y.shape or not np.isfinite(scores).all():
+        raise ValueError("Expected matched vectors of labels and finite scores")
+    if not np.isin(y, [0, 1]).all():
+        raise ValueError("Expected binary targets")
     if len(np.unique(y)) < 2:
-        return float("nan")
+        return None
     return float(roc_auc_score(y, scores))
 
 

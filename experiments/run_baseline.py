@@ -85,6 +85,7 @@ def main(argv=None):
         },
         "metrics": {
             "single_trial_auc": result["single_trial_auc"],
+            "single_trial_auc_reason": result["single_trial_auc_reason"],
             "character_accuracy": result["character_accuracy"],
             "itr_bits_per_min": result["itr_bits_per_min"],
             "n_reps": result["n_reps"],

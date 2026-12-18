@@ -22,6 +22,7 @@ from communicator.backend.bds_llm import (
     simulate_speller_trial,
 )
 from eeg.data.registry import REPO_ROOT, load_platform_ecosystem, load_registry
+from models.evaluation.summary import summarize_benchmarks
 
 FRONTEND_DIR = REPO_ROOT / "communicator" / "frontend"
 RESULTS_DIR = REPO_ROOT / "experiments" / "results"
@@ -139,19 +140,8 @@ def api_benchmarks() -> JSONResponse:
     exp1_summary: list[dict[str, Any]] = []
     if exp1_path.exists():
         df1 = pd.read_csv(exp1_path)
-        agg1 = (
-            df1.groupby(["dataset", "paradigm", "model", "causal_filter", "alignment"], as_index=False)
-            .agg(
-                n_subjects=("subject", "nunique"),
-                roc_auc=("roc_auc", "mean"),
-                balanced_accuracy=("balanced_accuracy", "mean"),
-                ece_raw=("ece_raw", "mean"),
-                ece_cal=("ece_cal", "mean"),
-                inference_ms=("inference_ms", "mean"),
-            )
-            .round(4)
-        )
-        exp1_summary = agg1.to_dict(orient="records")
+        agg1 = summarize_benchmarks(df1).round(4)
+        exp1_summary = json.loads(agg1.to_json(orient="records"))
 
     corpus_version = None
     exp2_summary: list[dict[str, Any]] = []

@@ -1,9 +1,10 @@
 const { chromium } = require('playwright-core')
 const { spawn } = require('node:child_process')
+const { pathToFileURL } = require('node:url')
 const assert = require('node:assert/strict')
 const base='http://127.0.0.1:18847'
 async function check(){
- const python=process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python'
+ const python=process.env.NB_TEST_PYTHON || (process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python')
  const server=spawn(python,['-m','uvicorn','communicator.backend.server:app','--port','18847','--log-level','warning'],{windowsHide:true,stdio:'inherit'})
  let browser
  try{
@@ -18,6 +19,11 @@ async function check(){
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(base+'/board')
+  assert(await page.locator('#draft').isVisible())
+  const requests=[]
+  page.on('request',r=>{if(/^https?:/.test(r.url())) requests.push(r.url())})
+  await page.context().setOffline(true)
+  await page.goto(pathToFileURL('communicator/frontend/board.html').href)
   await page.click('#phrases button')
   assert.equal(await page.inputValue('#draft'),'Yes')
   await page.click('#clear')
@@ -44,6 +50,8 @@ async function check(){
   await page.keyboard.press('Space')
   await page.keyboard.press('Escape')
   assert.equal(await page.inputValue('#draft'),'Yes')
+  assert.deepEqual(requests,[])
+  await page.context().setOffline(false)
   await page.goto(base)
   await page.waitForSelector('#compare progress')
   assert.equal(await page.locator('#compare progress').count(),7)
@@ -61,6 +69,16 @@ async function check(){
   await page.waitForTimeout(1600)
   assert.equal(await page.textContent('#textBuffer'),'_')
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.route('**/api/benchmarks', async route=>{
+   const response=await route.fetch()
+   const json=await response.json()
+   Object.assign(json.exp01[0],{roc_auc:null,auc_valid:0,auc_total:2})
+   await route.fulfill({response,json})
+  })
+  await page.reload()
+  const auc=page.locator('#exp1Table tbody tr:first-child td:nth-child(7)')
+  await auc.waitFor({state:'attached'})
+  assert.match(await auc.textContent(),/Unavailable \(0\/2\)/)
   assert.deepEqual(errors,[])
   console.log('PASS Chrome board, scan, mobile, replay, confirmation and cancellation')
  }finally{

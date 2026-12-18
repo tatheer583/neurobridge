@@ -47,6 +47,7 @@ from models.evaluation.metrics import (  # noqa: E402
     paired_wilcoxon_report,
     wolpaw_itr,
 )
+from models.evaluation.summary import format_auc, summarize_benchmarks  # noqa: E402
 from models.training.torch_trainer import TorchEEGDecoder, TrainConfig  # noqa: E402
 from paradigms.loaders import SubjectEpochSet, apply_alignment, load_subject_epochs  # noqa: E402
 
@@ -205,6 +206,7 @@ def _loso_eval_p300(
                 "causal_filter": test_s.causal,
                 "alignment": alignment_mode,
                 "roc_auc": raw_m["roc_auc"],
+                "roc_auc_reason": raw_m["roc_auc_reason"],
                 "balanced_accuracy": raw_m["balanced_accuracy"],
                 "ece_raw": raw_m["ece"],
                 "ece_cal": cal_m["ece"],
@@ -239,10 +241,11 @@ def _loso_eval_p300(
         save_final_ckpt.parent.mkdir(parents=True, exist_ok=True)
         final_dec.save(str(save_final_ckpt))
 
-    mean_auc = float(np.mean([r["roc_auc"] for r in rows])) if rows else 0.0
+    aucs = [r["roc_auc"] for r in rows if r["roc_auc"] is not None]
+    mean_auc = f"{np.mean(aucs):.3f}" if aucs else "Unavailable"
     console.print(
         f"  [dim]✓ {dataset_label} | {model_kind} | {alignment_mode} "
-        f"(causal={subjects[0].causal}): AUC={mean_auc:.3f} in {time.perf_counter() - t0_stage:.1f}s[/dim]"
+        f"(causal={subjects[0].causal}): AUC={mean_auc} ({len(aucs)}/{len(rows)}) in {time.perf_counter() - t0_stage:.1f}s[/dim]"
     )
     return rows, per_subj_logits
 
@@ -304,6 +307,7 @@ def _loso_eval_mi(
                 "causal_filter": test_s.causal,
                 "alignment": alignment_mode,
                 "roc_auc": raw_m["roc_auc"],
+                "roc_auc_reason": raw_m["roc_auc_reason"],
                 "balanced_accuracy": raw_m["balanced_accuracy"],
                 "ece_raw": raw_m["ece"],
                 "ece_cal": cal_m["ece"],
@@ -380,6 +384,7 @@ def _eval_ssvep(
                     "causal_filter": s.causal,
                     "alignment": "training_free",
                     "roc_auc": m["roc_auc"],
+                    "roc_auc_reason": m["roc_auc_reason"],
                     "balanced_accuracy": m["balanced_accuracy"],
                     "ece_raw": m["ece"],
                     "ece_cal": m["ece"],
@@ -453,6 +458,7 @@ def _healthy_to_als_transfer(
                         "causal_filter": True,
                         "alignment": align_mode,
                         "roc_auc": raw_m["roc_auc"],
+                        "roc_auc_reason": raw_m["roc_auc_reason"],
                         "balanced_accuracy": raw_m["balanced_accuracy"],
                         "ece_raw": raw_m["ece"],
                         "ece_cal": cal_m["ece"],
@@ -475,7 +481,7 @@ def _healthy_to_als_transfer(
 def _generate_figures(
     exp1_df: pd.DataFrame,
     exp2_df: pd.DataFrame,
-    cal_sample_logits: tuple[np.ndarray, np.ndarray, float] | None,
+    cal_sample_logits: tuple[np.ndarray, np.ndarray, np.ndarray] | None,
 ) -> list[Path]:
     """Generate publication-quality Matplotlib figures in experiments/reports/figures/."""
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -483,12 +489,11 @@ def _generate_figures(
     saved: list[Path] = []
 
     fig, ax = plt.subplots(figsize=(10.5, 6.2), dpi=180)
-    summary = (
-        exp1_df.groupby(["dataset", "model", "alignment"], as_index=False)["roc_auc"]
-        .mean()
-        .sort_values(["dataset", "roc_auc"], ascending=[True, False])
-    )
-    labels = [f"{r.dataset} ({r.model} | {r.alignment})" for r in summary.itertuples()]
+    summary = summarize_benchmarks(exp1_df)
+    labels = [
+        f"{r.dataset} ({r.model} | {r.alignment}) {r.auc_valid}/{r.auc_total}"
+        for r in summary.itertuples()
+    ]
     colors = [
         "#2563eb" if "causal_oea" in lbl else ("#10b981" if "training_free" in lbl else "#64748b")
         for lbl in labels
@@ -497,9 +502,9 @@ def _generate_figures(
     ax.barh(y_pos, summary["roc_auc"], color=colors, edgecolor="#0f172a", linewidth=0.5)
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=7.5)
-    ax.set_xlim(0.45, 1.03)
+    ax.set_xlim(0, 1.03)
     ax.axvline(0.5, color="#ef4444", linestyle="--", linewidth=1, label="Chance (0.50)")
-    ax.set_xlabel("Mean Subject-Level ROC-AUC (Cross-Subject / Zero-Calibration)", fontsize=10)
+    ax.set_xlabel("Mean subject ROC-AUC (valid / total evaluations)", fontsize=10)
     ax.set_title(
         "NeuroBridge EXP-01: Multi-Platform Cross-Subject Decoding Benchmark", fontsize=12, fontweight="bold"
     )
@@ -513,9 +518,9 @@ def _generate_figures(
     if cal_sample_logits is not None:
         from scipy.special import softmax
 
-        logits, y_true, tau = cal_sample_logits
+        logits, y_true, calibrated_logits = cal_sample_logits
         p_raw = softmax(logits, axis=-1)
-        p_cal = softmax(logits / tau, axis=-1)
+        p_cal = softmax(calibrated_logits, axis=-1)
         c_raw, a_raw, _ = reliability_diagram_bins(p_raw, y_true, n_bins=10)
         c_cal, a_cal, _ = reliability_diagram_bins(p_cal, y_true, n_bins=10)
 
@@ -523,7 +528,7 @@ def _generate_figures(
         ax.plot([0, 1], [0, 1], "k--", linewidth=1.2, label="Perfect Calibration")
         ax.plot(c_raw, a_raw, "o-", color="#ef4444", linewidth=2, label="Uncalibrated Raw Logits (tau=1.0)")
         ax.plot(
-            c_cal, a_cal, "s-", color="#2563eb", linewidth=2, label=f"Temperature Calibrated (tau={tau:.2f})"
+            c_cal, a_cal, "s-", color="#2563eb", linewidth=2, label="Temperature calibrated within fold"
         )
         ax.set_xlabel("Predicted Confidence", fontsize=10)
         ax.set_ylabel("Empirical Accuracy", fontsize=10)
@@ -605,18 +610,7 @@ def _write_markdown_report(
 ) -> None:
     """Write the empirical benchmark markdown report to experiments/reports/benchmark_report.md."""
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    agg1 = (
-        exp1_df.groupby(["dataset", "paradigm", "model", "causal_filter", "alignment"], as_index=False)
-        .agg(
-            n_subjects=("subject", "nunique"),
-            roc_auc=("roc_auc", "mean"),
-            bal_acc=("balanced_accuracy", "mean"),
-            ece_raw=("ece_raw", "mean"),
-            ece_cal=("ece_cal", "mean"),
-            infer_ms=("inference_ms", "mean"),
-        )
-        .sort_values(["paradigm", "dataset", "roc_auc"], ascending=[True, True, False])
-    )
+    agg1 = summarize_benchmarks(exp1_df)
 
     lines = [
         "# NeuroBridge Empirical Benchmark Report (EXP-01 & EXP-02)",
@@ -626,13 +620,13 @@ def _write_markdown_report(
         "",
         "## 1. EXP-01 — Multi-Platform Cross-Subject Decoding & Calibration Summary",
         "",
-        "| Dataset | Paradigm | Model | Causal | Alignment | Subj | ROC-AUC | Bal. Acc | ECE Raw | ECE Cal | Infer (ms) |",
+        "| Dataset | Paradigm | Model | Causal | Alignment | Subj | ROC-AUC (valid/total) | Bal. Acc | ECE Raw | ECE Cal | Infer (ms) |",
         "| :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in agg1.itertuples():
         lines.append(
             f"| `{r.dataset}` | {r.paradigm} | `{r.model}` | {r.causal_filter} | `{r.alignment}` | "
-            f"{r.n_subjects} | **{r.roc_auc:.3f}** | {r.bal_acc:.3f} | {r.ece_raw:.3f} | **{r.ece_cal:.3f}** | {r.infer_ms:.2f} |"
+            f"{r.n_subjects} | **{format_auc(r)}** | {r.balanced_accuracy:.3f} | {r.ece_raw:.3f} | **{r.ece_cal:.3f}** | {r.inference_ms:.2f} |"
         )
 
     if not exp2_df.empty:
@@ -690,7 +684,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     exp1_rows: list[dict[str, Any]] = []
     exp2_rows: list[dict[str, Any]] = []
     stats_summary: dict[str, Any] = {}
-    cal_sample_logits: tuple[np.ndarray, np.ndarray, float] | None = None
+    cal_sample_logits: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None
 
     # ------------------------------------------------------------------
     # 1. Clinical ALS P300 (BNCI2014_008) & Healthy P300 Transfer (BNCI2014_009)
@@ -740,8 +734,8 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
         if als_eegnet_logits:
             all_l = np.concatenate([v[0] for v in als_eegnet_logits.values()], axis=0)
             all_y = np.concatenate([v[1] for v in als_eegnet_logits.values()], axis=0)
-            mean_tau = float(np.mean([v[2] for v in als_eegnet_logits.values()]))
-            cal_sample_logits = (all_l, all_y, mean_tau)
+            calibrated = np.concatenate([v[0] / v[2] for v in als_eegnet_logits.values()], axis=0)
+            cal_sample_logits = (all_l, all_y, calibrated)
 
     healthy_p300 = _try_load_cached_subjects(
         "bnci2014_009_p300", max_subjects=5, causal=True, target_sfreq=128.0, pick_channels=ALS_8CH
@@ -938,6 +932,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     exp2_df = pd.DataFrame(exp2_rows)
     if exp1_df.empty:
         raise ValueError("No benchmark rows. Check cached datasets before training.")
+    exp1_df["roc_auc"] = pd.to_numeric(exp1_df["roc_auc"], errors="raise")
     exp1_df.to_csv(RESULTS_DIR / "exp01_cross_subject_benchmark.csv", index=False)
     if not exp2_df.empty:
         exp2_df.to_csv(RESULTS_DIR / "exp02_communicator_simulation.csv", index=False)
@@ -1001,16 +996,12 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     tbl.add_column("ROC-AUC", justify="right")
     tbl.add_column("Bal.Acc", justify="right")
     tbl.add_column("ECE Raw->Cal", justify="right")
-    for r in (
-        exp1_df.groupby(["dataset", "model", "alignment"], as_index=False)
-        .mean(numeric_only=True)
-        .itertuples()
-    ):
+    for r in summarize_benchmarks(exp1_df).itertuples():
         tbl.add_row(
             r.dataset,
             r.model,
             r.alignment,
-            f"{r.roc_auc:.3f}",
+            format_auc(r),
             f"{r.balanced_accuracy:.3f}",
             f"{r.ece_raw:.3f} -> {r.ece_cal:.3f}",
         )

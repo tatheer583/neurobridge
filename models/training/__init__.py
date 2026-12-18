@@ -137,6 +137,7 @@ def run_pipeline(
 
     result = {
         "single_trial_auc": auc,
+        "single_trial_auc_reason": "missing_classes" if auc is None else None,
         "character_accuracy": final_acc,
         "accuracy_vs_repetitions": acc_by_rep,
         "itr_bits_per_min": itr,
