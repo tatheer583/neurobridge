@@ -24,9 +24,17 @@ def main():
         os.environ.pop("NEUROBRIDGE_DATA_DIR", None)
         os.environ.pop("NEUROBRIDGE_RUN_ID", None)
         try:
+            from communicator.assist import app as assist
             from communicator.backend import server
             from eeg.data import registry
 
+            assert Path(assist.__file__).is_relative_to(root)
+            workspace = TestClient(assist.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001))
+            page = workspace.get("/communicate")
+            assert page.status_code == 200 and "مجھے وقفہ چاہیے" in page.text
+            assert workspace.get("/board").status_code == 200
+            for name in assist.ASSETS:
+                assert workspace.get(f"/assets/{name}").status_code == 200
             assert Path(server.__file__).is_relative_to(root)
             assert Path(registry.__file__).is_relative_to(root)
             client = TestClient(server.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50001))

@@ -12,11 +12,28 @@ from eeg.data.registry import REFERENCE_ROOT, WORK_ROOT, benchmark_root, get_dat
 
 app = typer.Typer(
     name="neurobridge",
-    help="NeuroBridge — Modular BCI Research, Multi-Platform Data & Brain-to-LLM Communicator CLI.",
+    help="NeuroBridge — local communication workspace and separate EEG research tools.",
     no_args_is_help=True,
 )
 app.add_typer(data_app, name="data", help="List, download, and inspect multi-platform EEG datasets.")
 console = Console()
+
+
+@app.command("assist")
+def assist(
+    port: int = typer.Option(8010, "--port", "-p", min=1, max=65535, help="Local port."),
+) -> None:
+    """Open a local-only English and Urdu communication workspace."""
+    import uvicorn
+
+    typer.echo(f"Open http://127.0.0.1:{port}/communicate")
+    uvicorn.run(
+        "communicator.assist.app:app",
+        host="127.0.0.1",
+        port=port,
+        proxy_headers=False,
+        access_log=False,
+    )
 
 
 @app.command("status")

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>NeuroBridge · Communicate</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <script type="module" src="/assets/main.js"></script>
+</head>
+<body>
+  <template id="en">{{en}}</template>
+  <template id="ur-PK">{{ur-PK}}</template>
+  <div id="fallback"><a href="/board">Open the standalone board · مواصلاتی بورڈ کھولیں</a></div>
+  <div id="workspace" hidden>
+    <a class="skip" href="#draft" data-label="skip"></a>
+    <header>
+      <div class="wrap top">
+        <div class="brand" dir="ltr"><img width="42" height="42" alt="" src="/assets/mark.svg">NeuroBridge</div>
+        <span class="local" data-icon="shield" data-label="local"></span>
+        <div class="head-tools" data-group="preferences">
+          <div class="switch" role="group" aria-label="Language / زبان" dir="ltr">
+            <button id="english" lang="en">English</button>
+            <button id="urdu" lang="ur-PK">اردو</button>
+          </div>
+          <button id="settings" class="outlined" data-icon="settings" data-label="settings"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="composer" aria-labelledby="draft-label">
+        <div class="line">
+          <h1><label id="draft-label" for="draft" data-label="message"></label></h1>
+          <div class="toolbar" data-group="edit">
+            <button id="undo" data-icon="undo" data-label="undo" disabled></button>
+            <button id="back" data-icon="back" data-label="back" disabled></button>
+            <button id="clear" data-icon="trash" data-label="clear" disabled></button>
+          </div>
+        </div>
+        <textarea id="draft" dir="auto" rows="2" spellcheck="false" autocorrect="off"
+          autocomplete="off" autocapitalize="off" translate="no"></textarea>
+        <div class="line actions" data-group="actions">
+          <button class="primary" id="show" data-icon="show" data-label="show"></button>
+          <button class="secondary" id="speak" data-icon="speak" data-label="speak"></button>
+          <button id="save" data-icon="star" data-label="save"></button>
+        </div>
+        <div class="feedback">
+          <span id="status" role="status" aria-atomic="true"></span>
+          <span id="voice-status" role="status"></span>
+        </div>
+      </section>
+      <div class="glance" hidden id="glance">
+        <a href="#draft"><span aria-hidden="true">↑</span><span id="preview" dir="auto"></span></a>
+        <button id="stop-now" class="danger" data-icon="stop" data-label="stop" hidden></button>
+      </div>
+      <section class="choices" aria-labelledby="choices-title">
+        <div class="line">
+          <h2 id="choices-title"></h2>
+          <div class="toolbar modes" data-group="modes">
+            <button id="scan" class="outlined" data-icon="scan" data-label="scan" aria-pressed="false"></button>
+            <button id="keyboard" class="outlined" data-icon="keyboard" data-label="keyboard" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div id="categories" data-group="categories" role="group">
+          <button id="essential" data-label="essential"></button>
+          <button id="comfort" data-label="comfort"></button>
+          <button id="chat" data-label="chat"></button>
+          <button id="saved" data-label="saved" data-icon="star"></button>
+        </div>
+        <div id="tiles"></div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span data-label="privacy"></span>
+      <a href="/board" target="_blank" rel="noopener noreferrer" data-label="portable" data-icon="external"></a>
+    </footer>
+    <div id="scanbar" hidden>
+      <div class="wrap line">
+        <span id="scan-hint"></span>
+        <button id="scan-back" class="outlined" data-label="scanBack"></button>
+        <button id="stop-scan" class="outlined" data-icon="stop" data-label="stopScan"></button>
+      </div>
+    </div>
+    <div id="scan-announcement" class="sr" role="status" aria-atomic="true"></div>
+  </div>
+  <dialog id="preferences" aria-labelledby="preferences-title">
+    <div class="line">
+      <h2 id="preferences-title" data-label="settings"></h2>
+      <button class="outlined" data-dismiss data-label="done" autofocus></button>
+    </div>
+    <div class="preferences">
+      <button class="outlined" id="large" aria-pressed="false" data-icon="large" data-label="large"></button>
+      <button class="outlined" id="contrast" aria-pressed="false" data-icon="contrast" data-label="contrast"></button>
+      <div>
+        <h3 id="speed-label" data-label="speed"></h3>
+        <div class="toolbar" id="pace" role="group" aria-labelledby="speed-label"></div>
+        <p data-label="instruction"></p>
+      </div>
+      <div>
+        <h3 data-label="voice"></h3>
+        <p id="voice-name"></p>
+        <button id="voice-next" class="outlined" data-label="voiceNext"></button>
+      </div>
+      <button id="erase" class="danger outlined" data-label="erase" data-icon="trash"></button>
+    </div>
+  </dialog>
+  <dialog id="reading" aria-labelledby="reading-title">
+    <div class="line">
+      <h2 id="reading-title" data-label="message"></h2>
+      <button class="primary" data-label="return" data-dismiss autofocus></button>
+    </div>
+    <p id="literal" dir="auto" translate="no" tabindex="0"></p>
+    <div class="toolbar" id="pages">
+      <button class="outlined" id="previous" data-label="previous"></button>
+      <button class="outlined" id="next" data-label="next"></button>
+    </div>
+  </dialog>
+  <dialog id="review" aria-labelledby="review-title" aria-describedby="review-text">
+    <h2 id="review-title"></h2>
+    <p id="review-text" dir="auto"></p>
+    <div class="toolbar">
+      <button class="outlined" data-dismiss data-label="cancel" autofocus></button>
+      <button id="confirm" class="primary"></button>
+    </div>
+  </dialog>
+</body>
+</html>
