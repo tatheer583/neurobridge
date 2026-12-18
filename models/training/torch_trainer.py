@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,13 +74,18 @@ class TorchEEGDecoder:
                 final_conv_length="auto",
             )
         if arch == "conformer":
+            # Braindecode renamed these arguments in its newer constructor.
+            attention = (
+                {"num_layers": 2, "num_heads": 4}
+                if "num_layers" in inspect.signature(EEGConformer).parameters
+                else {"att_depth": 2, "att_heads": 4}
+            )
             return EEGConformer(
                 n_chans=self.n_chans,
                 n_outputs=self.n_outputs,
                 n_times=self.n_times,
                 n_filters_time=24,
-                att_depth=2,
-                att_heads=4,
+                **attention,
             )
         if arch == "atcnet":
             return ATCNet(

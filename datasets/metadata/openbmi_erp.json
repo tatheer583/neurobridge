@@ -11,6 +11,7 @@
   "mains_freq_hz": 60,
   "n_eeg_channels": 62,
   "n_emg_channels": 4,
+  "event_markers": {"Target": 1, "NonTarget": 2},
   "reference": "nasion",
   "ground": "AFz",
   "speller_matrix": "6x6 (36 symbols: A-Z, 1-9, _)",

@@ -11,7 +11,7 @@
   "mains_freq_hz": 50,
   "n_eeg_channels": 16,
   "channels": ["Fz", "FCz", "Cz", "CPz", "Pz", "Oz", "F3", "F4", "C3", "C4", "CP3", "CP4", "P3", "P4", "PO7", "PO8"],
-  "event_markers": {"Target": 1, "NonTarget": 2},
+  "event_markers": {"Target": 2, "NonTarget": 1},
   "estimated_size_mb": 120,
   "starter_recommended": true,
   "citation": "Arico, P., Aloise, F., Schettini, F., Salinari, S., Mattia, D., & Cincotti, F. (2014). Influence of P300 latency jitter on event related potential-based brain-computer interface performance. Journal of Neural Engineering, 11(3), 035008.",

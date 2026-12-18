@@ -82,9 +82,20 @@ def _extract_events_for_paradigm(
     if len(stim_picks) > 0:
         events = mne.find_events(raw, shortest_event=1, verbose="ERROR")
     if len(events) == 0 and len(raw.annotations) > 0:
-        events, ann_map = mne.events_from_annotations(raw, verbose="ERROR")
-        if event_id_map is None:
-            event_id_map = ann_map
+        # Auto-numbered annotations can collide with unrelated stimulus IDs.
+        # Resolve by name before interpreting any integers as class labels.
+        mapping = None
+        if event_id_map:
+            by_name = {name.casefold(): int(code) for name, code in event_id_map.items()}
+            if paradigm == "p300" and "nontarget" in by_name:
+                by_name["non_target"] = by_name["nontarget"]
+            mapping = {
+                name: by_name[name.casefold()] for name in raw.annotations.description
+                if name.casefold() in by_name
+            }
+            if not mapping:
+                return events, event_id_map
+        events, event_id_map = mne.events_from_annotations(raw, event_id=mapping, verbose="ERROR")
     if event_id_map is None:
         unique_codes = sorted(int(c) for c in np.unique(events[:, 2]) if c > 0)
         event_id_map = {str(c): c for c in unique_codes}

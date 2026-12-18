@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -108,22 +107,23 @@ def test_online_euclidean_aligner_causality_and_whitening() -> None:
 
 def test_cached_als_p300_real_data_pipeline_if_present() -> None:
     """Run an end-to-end causal filter + OEA + pyRiemann/EEGNet smoke test on real ALS EEG."""
-    data_dir = get_data_dir(create=False)
-    if not data_dir.exists() or not any(Path(data_dir).rglob("*")):
-        pytest.skip("No downloaded EEG datasets found yet in NEUROBRIDGE_DATA_DIR.")
+    from eeg.data.bnci008 import cached_recordings
 
-    import mne
+    path = cached_recordings(get_data_dir(create=False)).get(1)
+    if path is None:
+        pytest.skip("No local BNCI 008 A01.mat in NEUROBRIDGE_DATA_DIR.")
+
     import torch
     from braindecode.models import EEGNet
-    from moabb.datasets import BNCI2014_008
     from pyriemann.estimation import Covariances
+    from scipy.io import loadmat
 
-    mne.set_config("MNE_DATA", str(data_dir), set_env=True)
-    ds = BNCI2014_008()
-    raw = ds.get_data(subjects=[1])[1]["0"]["0"]
-    sfreq = float(raw.info["sfreq"])
-    eeg_picks = mne.pick_types(raw.info, eeg=True)
-    data = raw.get_data(picks=eeg_picks)[:, : int(sfreq * 10)]  # first 10 seconds
+    # MOABB get_data can download a missing recording even in a populated cache.
+    raw = loadmat(path, simplify_cells=True)["data"]
+    sfreq = float(load_registry()["als_p300"].sampling_rate_hz)
+    eeg_picks = raw["channels"]
+    data = raw["X"][: int(sfreq * 10)].T
+    assert data.shape == (8, 2560)
 
     filt = CausalBandpassFilter(sfreq=sfreq, l_freq=0.5, h_freq=20.0, n_channels=len(eeg_picks))
     filtered = filt.process(data)

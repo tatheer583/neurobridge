@@ -62,12 +62,17 @@ uv run neurobridge-data inspect --dataset als_p300 --subject 1
   "mains_freq_hz": 50,
   "channels": ["Fz", "Cz", "Pz", "Oz", "P3", "P4", "PO7", "PO8"],
   "reference": "linked_earlobes",
-  "event_markers": {"Target": 1, "NonTarget": 2},
+  "event_markers": {"Target": 2, "NonTarget": 1},
   "citation": "Riccio et al., Frontiers in Human Neuroscience, 2013 (doi:10.3389/fnhum.2013.00732)",
   "license": "CC-BY / BNCI Horizon 2020 Open Access",
   "local_raw_path": "datasets/raw/bnci2014_008/"
 }
 ```
+
+For MOABB P300 datasets, `event_markers` records the codes exposed by the
+MOABB adapter. Native files can use different codes. The epoch loader maps
+NonTarget to class 0 and Target to class 1. The BNCI 008 native replay reader
+checks its own class and flash ordering separately.
 
 ## Adding a Dataset
 

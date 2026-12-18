@@ -1,5 +1,6 @@
 """Native BNCI 2014-008 reader for chronological position replay."""
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,16 +10,32 @@ from scipy.io import loadmat
 from eeg.preprocessing.causal import CausalBandpassFilter
 
 
+def cached_recordings(root: Path) -> dict[int, Path]:
+    """Resolve only BNCI 008 files locally. Reject conflicting source copies."""
+    folders = sorted({*root.rglob("008-2014"), *root.rglob("nm000169/sourcedata")})
+    result = {}
+    for i in range(1, 9):
+        name = f"A{i:02}.mat"
+        paths = [p for folder in folders if (p := folder / name).is_file()]
+        if not paths:
+            continue
+        if len(paths) > 1:
+            hashes = set()
+            for path in paths:
+                with path.open("rb") as f:
+                    hashes.add(hashlib.file_digest(f, "sha256").digest())
+            if len(hashes) > 1:
+                raise ValueError(f"Conflicting BNCI 008 copies of {name}")
+        result[i] = paths[0]
+    return result
+
+
 def cohort_files(root: Path) -> list[Path]:
-    folders = {p.parent for p in root.rglob("008-2014/A01.mat")}
-    if len(folders) != 1:
-        raise ValueError("Expected one 008-2014 directory with A01.mat under the data root")
-    folder = folders.pop()
-    paths = [folder / f"A{i:02}.mat" for i in range(1, 9)]
-    missing = [p.name for p in paths if not p.is_file()]
+    recordings = cached_recordings(root)
+    missing = [f"A{i:02}.mat" for i in range(1, 9) if i not in recordings]
     if missing:
         raise ValueError(f"Incomplete cohort, missing {missing}")
-    return paths
+    return list(recordings.values())
 
 
 def pulse_starts(signal: np.ndarray) -> np.ndarray:

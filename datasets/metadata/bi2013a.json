@@ -12,7 +12,7 @@
   "n_eeg_channels": 16,
   "channels": ["Fp1", "Fp2", "F5", "AFz", "F6", "T7", "Cz", "T8", "P7", "P3", "Pz", "P4", "P8", "O1", "Oz", "O2"],
   "reference": "left_earlobe",
-  "event_markers": {"Target": 1, "NonTarget": 2},
+  "event_markers": {"Target": 33285, "NonTarget": 33286},
   "estimated_size_mb": 20000,
   "starter_recommended": false,
   "storage_note": "Multi-session NEMAR archive is ~1.68 GB per subject (~20+ GB full cohort). Point NEUROBRIDGE_DATA_DIR to a larger drive (e.g., A:/neurobridge_data) and use --subjects 1-2.",
