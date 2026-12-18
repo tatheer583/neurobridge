@@ -14,7 +14,9 @@
 async function simulate(target) {
   const response = await fetch('/api/simulate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({target})})
   const data = await response.json()
-  document.querySelector('#result').textContent = 'Target ' + target + ' · Prediction ' + data.predicted
+  document.querySelector('#result').textContent = data.decision === 'abstain'
+    ? 'Tied scores · No prediction'
+    : 'Target ' + target + ' · Simulated prediction ' + data.selected_symbol
 }
 fetch('/api/matrix').then(r=>r.json()).then(data=>{
   for (const row of data.rows) {

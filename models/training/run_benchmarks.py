@@ -129,6 +129,12 @@ def _try_load_cached_subjects(
                 tmin=tmin,
                 tmax=tmax,
             )
+            if loaded and (
+                ds_set.sfreq != loaded[0].sfreq
+                or ds_set.channel_names != loaded[0].channel_names
+                or ds_set.class_names != loaded[0].class_names
+            ):
+                raise ValueError("Incompatible subject layout, sampling rate or class order")
             loaded.append(ds_set)
         except Exception as exc:
             console.print(f"[yellow]Skipped {dataset_id} subject {sid} ({type(exc).__name__})[/yellow]")
@@ -210,6 +216,7 @@ def _loso_eval_p300(
                 "temperature": scaler.temperature,
                 "inference_ms": infer_ms,
                 "n_channels": X_te.shape[1],
+                "channel_names": json.dumps(test_s.channel_names),
                 "n_epochs": len(y_te),
             }
         )
@@ -311,6 +318,7 @@ def _loso_eval_mi(
                 "temperature": scaler.temperature,
                 "inference_ms": infer_ms,
                 "n_channels": X_te.shape[1],
+                "channel_names": json.dumps(test_s.channel_names),
                 "n_epochs": len(y_te),
             }
         )
@@ -390,6 +398,7 @@ def _eval_ssvep(
                     "wolpaw_itr_bpm": wolpaw_itr(n_classes, m["accuracy"], trial_dur),
                     "dal_seno_utility_bpm": dal_seno_utility(n_classes, m["accuracy"], trial_dur),
                     "n_channels": X_w.shape[1],
+                    "channel_names": json.dumps(s.channel_names),
                     "n_epochs": len(y_v),
                 }
             )
@@ -462,6 +471,7 @@ def _healthy_to_als_transfer(
                         "temperature": scaler.temperature,
                         "inference_ms": infer_ms,
                         "n_channels": X_als.shape[1],
+                        "channel_names": json.dumps(als_s.channel_names),
                         "n_epochs": len(als_s.y),
                     }
                 )
@@ -691,8 +701,12 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     # 1. Clinical ALS P300 (BNCI2014_008) & Healthy P300 Transfer (BNCI2014_009)
     # ------------------------------------------------------------------
     console.rule("[bold cyan]1. P300 Paradigm — Clinical ALS (BNCI2014_008) & Healthy Transfer")
-    als_causal = _try_load_cached_subjects("als_p300", max_subjects=8, causal=True, target_sfreq=128.0)
-    als_noncausal = _try_load_cached_subjects("als_p300", max_subjects=8, causal=False, target_sfreq=128.0)
+    als_causal = _try_load_cached_subjects(
+        "als_p300", max_subjects=8, causal=True, target_sfreq=128.0, pick_channels=ALS_8CH
+    )
+    als_noncausal = _try_load_cached_subjects(
+        "als_p300", max_subjects=8, causal=False, target_sfreq=128.0, pick_channels=ALS_8CH
+    )
     console.print(
         f"Loaded [green]{len(als_causal)}[/green] clinical ALS P300 subjects (8 ch, resampled 128 Hz)."
     )
@@ -727,10 +741,11 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
             if mode == "causal_oea":
                 als_eegnet_logits = dl_logits_map
 
-        r_oracle, _ = _loso_eval_p300(
-            als_noncausal, "als_p300", alignment_mode="batch_ea", model_kind="xdawn_rg"
-        )
-        exp1_rows.extend(r_oracle)
+        if [s.subject_id for s in als_noncausal] == [s.subject_id for s in als_causal]:
+            r_oracle, _ = _loso_eval_p300(
+                als_noncausal, "als_p300", alignment_mode="batch_ea", model_kind="xdawn_rg"
+            )
+            exp1_rows.extend(r_oracle)
 
         if als_eegnet_logits:
             all_l = np.concatenate([v[0] for v in als_eegnet_logits.values()], axis=0)
@@ -798,9 +813,10 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 save_final_ckpt=checkpoint_dir / "mi_bciciv2a_shallow_oea.pth",
             )
         )
-        exp1_rows.extend(
-            _loso_eval_mi(mi_bcic_nc, "bciciv_2a", alignment_mode="batch_ea", model_kind="riemannian_ts")
-        )
+        if [s.subject_id for s in mi_bcic_nc] == [s.subject_id for s in mi_bcic]:
+            exp1_rows.extend(
+                _loso_eval_mi(mi_bcic_nc, "bciciv_2a", alignment_mode="batch_ea", model_kind="riemannian_ts")
+            )
 
     mi_physio = _try_load_cached_subjects(
         "physionet_mi", max_subjects=6, causal=True, pick_channels=PHYSIO_MOTOR_16CH

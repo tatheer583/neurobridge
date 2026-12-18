@@ -44,7 +44,7 @@ Use fresh output paths, or omit `--output` for terminal results only. Compare wi
 
 - `uv run neurobridge data list` shows registered datasets. Availability, licensing and hardware requirements vary.
 - `uv run python experiments/run_baseline.py --dataset synthetic --n-train 60 --n-test 30` runs the synthetic xDAWN + LDA baseline.
-- `uv run neurobridge train --epochs 12` runs the larger benchmark pipeline and can replace generated EXP-01/02 reports and checkpoints. Review the [historical run and limitations](experiments/reports/benchmark_report.md) first.
+- `uv run neurobridge train --epochs 12` creates a new EXP-01/02 research run in `experiments/runs/`. MOABB may fetch datasets during training. Review the [historical run](experiments/reports/benchmark_report.md) and [Phase 2 changes and limitations](docs/phase-2.md) before comparing results.
 - [Architecture](docs/architecture.md), [literature review](research/literature-review/README.md) and [roadmap](docs/roadmap.md) describe additional research directions.
 
 ## Check the code
@@ -52,6 +52,8 @@ Use fresh output paths, or omit `--output` for terminal results only. Compare wi
 ```sh
 uv run ruff check eeg paradigms models communicator tests
 uv run pytest
+uv build --wheel
+uv run python -I tests/check_wheel.py dist
 ```
 
 The [Chrome interaction check](communicator/README.md#browser-integration-test) is optional. It runs separately from pytest.

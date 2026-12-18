@@ -60,3 +60,18 @@ def test_conformer_forward_and_round_trip(tmp_path):
     decoder.save(path)
     restored = TorchEEGDecoder.load(path)
     np.testing.assert_allclose(restored.predict_logits(x)[0], scores)
+
+
+def test_cross_subject_montage_must_match(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from models.training import run_benchmarks as runner
+
+    def load(subject_id, **kwargs):
+        names = ("Fz", "Cz") if subject_id == 1 else ("Cz", "Fz")
+        return SimpleNamespace(channel_names=names, class_names=("a", "b"), sfreq=128, subject_id=subject_id)
+
+    monkeypatch.setattr(runner, "get_data_dir", lambda create: tmp_path)
+    monkeypatch.setattr(runner, "load_subject_epochs", load)
+    subjects = runner._try_load_cached_subjects("als_p300", max_subjects=2)
+    assert [s.subject_id for s in subjects] == [1]

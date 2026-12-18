@@ -14,7 +14,7 @@ This prototype has no emergency service or EEG connection. Keep a trusted means 
 
 ## Research dashboard
 
-From the repository root, run `uv run neurobridge serve`. Open [the local dashboard](http://127.0.0.1:8000/) or [the manual board](http://127.0.0.1:8000/board). Keep the server on loopback. It has no authentication. Use invented text when simulating.
+From the repository root, run `uv run neurobridge serve`. Open [the local dashboard](http://127.0.0.1:8000/) or [the manual board](http://127.0.0.1:8000/board). Both research services accept loopback connections only. The simulator checks the browser origin and requires a local cookie issued when opening the dashboard. Reload the page after a server restart. These controls provide no per-person authentication. Use invented text when simulating.
 
 Selecting a matrix target starts a synthetic trial. The server receives the target, settings and up to three preceding symbols from the dashboard. The matrix has A–Z, digits 1–9 and underscore for space. The separate manual board supports zero and Unicode. Review the proposed output before adding or discarding it. A low score at the repetition limit is flagged. Stop simulation aborts the pending sequence. No predicted text is spoken automatically.
 
@@ -24,9 +24,11 @@ Selecting a matrix target starts a synthetic trial. The server receives the targ
 | `/ws/speller` | WebSocket sequence frames from the same simulation logic |
 | `GET /api/replay` | Aggregate EXP-03 position results |
 | `GET /api/personalization` | Aggregate EXP-04 setup comparison |
-| `GET /api/benchmarks` | Historical EXP-01 and EXP-02 summaries |
+| `GET /api/benchmarks` | EXP-01 and EXP-02 summaries from the reference bundle or the [selected local run](../docs/phase-2.md) |
 
 For the older score-based API, run `uv run uvicorn communicator.backend.app:app --port 8001`. This separate app serves the classic demo and exposes `/api/matrix`, `/api/decode` and `/api/simulate`. Its codes 1–6 are columns. The native BNCI replay reads 1–6 as rows and checks the file's class labels.
+
+Tied row or column maxima return `decision="abstain"` with a null `selected_symbol`. The classic `char` and `predicted` fields retain the forced choice for older experiments. Use the decision and selected symbol for new integrations. Every simulation remains separate from communication actions.
 
 ## Browser integration test
 
