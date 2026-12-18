@@ -24,3 +24,8 @@ jobs:
 
       - name: Run causality, schema & backend unit tests
         run: uv run pytest
+
+      - name: Check the built wheel outside the source tree
+        run: |
+          uv build --wheel
+          uv run python -I tests/check_wheel.py dist

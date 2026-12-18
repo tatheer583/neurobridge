@@ -21,13 +21,26 @@ from communicator.backend.bds_llm import (
     matrix_text,
     simulate_speller_trial,
 )
-from eeg.data.registry import REPO_ROOT, load_platform_ecosystem, load_registry
+from eeg.data.registry import (
+    REFERENCE_ROOT,
+    REPO_ROOT,
+    WORK_ROOT,
+    benchmark_root,
+    load_platform_ecosystem,
+    load_registry,
+)
 from models.evaluation.summary import summarize_benchmarks
 
 FRONTEND_DIR = REPO_ROOT / "communicator" / "frontend"
-RESULTS_DIR = REPO_ROOT / "experiments" / "results"
-FIGURES_DIR = REPO_ROOT / "experiments" / "reports" / "figures"
-CHECKPOINT_DIR = REPO_ROOT / "models" / "checkpoints"
+RESULTS_DIR = REFERENCE_ROOT / "experiments" / "results"
+BENCHMARK_ROOT = benchmark_root()
+REFERENCE = BENCHMARK_ROOT == REFERENCE_ROOT / "experiments"
+FIGURES_DIR = BENCHMARK_ROOT / "reports" / "figures"
+CHECKPOINT_DIR = (WORK_ROOT / "models" if REFERENCE else BENCHMARK_ROOT) / "checkpoints"
+
+
+def benchmark_results():
+    return RESULTS_DIR if REFERENCE else BENCHMARK_ROOT / "results"
 
 app = FastAPI(
     title="NeuroBridge Real-Time BCI Communicator",
@@ -92,15 +105,20 @@ def board() -> FileResponse:
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     ckpts = sorted(p.name for p in CHECKPOINT_DIR.glob("*")) if CHECKPOINT_DIR.exists() else []
-    exp1_exists = (RESULTS_DIR / "exp01_cross_subject_benchmark.csv").exists()
-    exp2_exists = (RESULTS_DIR / "exp02_communicator_simulation.csv").exists()
+    exp1_exists = (benchmark_results() / "exp01_cross_subject_benchmark.csv").exists()
+    exp2_exists = (benchmark_results() / "exp02_communicator_simulation.csv").exists()
     return {
         "status": "ok",
         "service": "neurobridge",
         "version": "0.1.0",
         "checkpoint_count": len(ckpts),
         "simulation_only": True,
-        "benchmarks_available": {"exp01": exp1_exists, "exp02": exp2_exists},
+        "benchmarks_available": {
+            "exp01": exp1_exists,
+            "exp02": exp2_exists,
+            "exp03": (RESULTS_DIR / "exp03_ordered.csv").is_file(),
+            "exp04": (RESULTS_DIR / "exp04_personalization.csv").is_file(),
+        },
     }
 
 
@@ -133,9 +151,9 @@ def replay_summary():
 
 @app.get("/api/benchmarks")
 def api_benchmarks() -> JSONResponse:
-    exp1_path = RESULTS_DIR / "exp01_cross_subject_benchmark.csv"
-    exp2_path = RESULTS_DIR / "exp02_communicator_simulation.csv"
-    stats_path = RESULTS_DIR / "summary_stats.json"
+    exp1_path = benchmark_results() / "exp01_cross_subject_benchmark.csv"
+    exp2_path = benchmark_results() / "exp02_communicator_simulation.csv"
+    stats_path = benchmark_results() / "summary_stats.json"
 
     exp1_summary: list[dict[str, Any]] = []
     if exp1_path.exists():
@@ -169,6 +187,7 @@ def api_benchmarks() -> JSONResponse:
         {
             "exp01": exp1_summary,
             "exp02": exp2_summary,
+            "run_id": None if REFERENCE else BENCHMARK_ROOT.name,
             "corpus_version": corpus_version,
             "stats": stats,
             "figures": figs,

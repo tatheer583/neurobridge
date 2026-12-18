@@ -58,3 +58,47 @@ def test_coverage_reaches_json(tmp_path, monkeypatch, aucs):
     assert row["roc_auc"] == aucs[1]
     assert row["auc_valid"] == int(aucs[1] is not None)
     assert row["auc_total"] == 2
+
+
+def test_benchmark_run_cannot_overwrite_references(tmp_path, monkeypatch):
+    from eeg.data import registry
+    from models.training import run_benchmarks as runner
+
+    monkeypatch.setattr(registry, "WORK_ROOT", tmp_path)
+    monkeypatch.setattr(runner, "WORK_ROOT", tmp_path)
+    monkeypatch.setattr(
+        runner,
+        "_try_load_cached_subjects",
+        lambda dataset, **kw: [object()] if dataset == "kalunga2016_ssvep" else [],
+    )
+    rows = [
+        dict(
+            dataset="fixture",
+            model="test",
+            alignment="none",
+            paradigm="ssvep",
+            subject=1,
+            causal_filter=True,
+            roc_auc=None,
+            roc_auc_reason="missing_classes",
+            balanced_accuracy=0.5,
+            ece_raw=0.1,
+            ece_cal=0.1,
+            inference_ms=1,
+        )
+    ]
+    monkeypatch.setattr(runner, "_eval_ssvep", lambda *args, **kwargs: rows)
+    result = runner.run_all_benchmarks()
+    monkeypatch.setenv("NEUROBRIDGE_RUN_ID", result["run_id"])
+    run = registry.benchmark_root()
+    assert run.parent == tmp_path / "experiments" / "runs"
+    assert "Unavailable (0/1)" in (run / "reports" / "benchmark_report.md").read_text(encoding="utf-8")
+    assert not (tmp_path / "experiments" / "results").exists()
+    assert not (run / "results" / "exp02_communicator_simulation.csv").exists()
+    assert (run / "reports" / "figures" / "fig1_multiplatform_benchmark.png").is_file()
+    monkeypatch.setenv("NEUROBRIDGE_RUN_ID", "../other")
+    with pytest.raises(ValueError, match="Invalid"):
+        registry.benchmark_root()
+    monkeypatch.setenv("NEUROBRIDGE_RUN_ID", "20250101T120000000000Z")
+    with pytest.raises(ValueError, match="complete"):
+        registry.benchmark_root()

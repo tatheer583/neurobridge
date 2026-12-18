@@ -7,7 +7,7 @@ from rich.console import Console
 from rich.panel import Panel
 
 from eeg.data.download import app as data_app
-from eeg.data.registry import REPO_ROOT, get_data_dir, load_registry
+from eeg.data.registry import REFERENCE_ROOT, WORK_ROOT, benchmark_root, get_data_dir, load_registry
 
 app = typer.Typer(
     name="neurobridge",
@@ -23,16 +23,18 @@ def status() -> None:
     """Display environment health, cached datasets, trained checkpoints, and benchmark artifacts."""
     data_dir = get_data_dir(create=False)
     reg = load_registry()
-    ckpts = list((REPO_ROOT / "models" / "checkpoints").glob("*"))
-    results = list((REPO_ROOT / "experiments" / "results").glob("*"))
-    figs = list((REPO_ROOT / "experiments" / "reports" / "figures").glob("*.png"))
+    root = benchmark_root()
+    checkpoint_root = WORK_ROOT / "models" if root == REFERENCE_ROOT / "experiments" else root
+    ckpts = list((checkpoint_root / "checkpoints").glob("*"))
+    results = list((root / "results").glob("*.csv"))
+    figs = list((root / "reports" / "figures").glob("*.png"))
 
     summary = (
-        f"[bold cyan]Repository:[/bold cyan] {REPO_ROOT}\n"
+        f"[bold cyan]Working directory:[/bold cyan] {WORK_ROOT}\n"
         f"[bold cyan]Raw Data Cache:[/bold cyan] {data_dir}\n"
         f"[bold cyan]Registered Datasets:[/bold cyan] {len(reg)} across NEMAR, BNCI, PhysioNet, Zenodo, GigaDB, Tsinghua, HF\n"
         f"[bold cyan]Trained Checkpoints:[/bold cyan] {len(ckpts)} files\n"
-        f"[bold cyan]Benchmark Results:[/bold cyan] {len(results)} files | [bold cyan]Figures:[/bold cyan] {len(figs)} PNGs"
+        f"[bold cyan]Benchmarks:[/bold cyan] {root} ({len(results)} CSVs, {len(figs)} figures)"
     )
     console.print(Panel(summary, title="NeuroBridge Platform Status", border_style="blue"))
 

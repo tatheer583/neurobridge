@@ -40,6 +40,7 @@ build/
 
 # Experiment raw outputs
 experiments/results/raw/
+experiments/runs/
 
 # Logs
 *.log

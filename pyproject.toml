@@ -49,6 +49,32 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["eeg", "paradigms", "models", "communicator"]
+exclude = ["models/checkpoints", "**/__pycache__"]
+
+# Ship only reviewed reference artifacts. Never collect a user's research folder.
+[tool.hatch.build.targets.wheel.force-include]
+"datasets/metadata/aac_corpora.json" = "eeg/_assets/datasets/metadata/aac_corpora.json"
+"datasets/metadata/als_p300.json" = "eeg/_assets/datasets/metadata/als_p300.json"
+"datasets/metadata/bciciv_2a.json" = "eeg/_assets/datasets/metadata/bciciv_2a.json"
+"datasets/metadata/bi2013a.json" = "eeg/_assets/datasets/metadata/bi2013a.json"
+"datasets/metadata/bnci2014_009_p300.json" = "eeg/_assets/datasets/metadata/bnci2014_009_p300.json"
+"datasets/metadata/kalunga2016_ssvep.json" = "eeg/_assets/datasets/metadata/kalunga2016_ssvep.json"
+"datasets/metadata/nakanishi2015_ssvep.json" = "eeg/_assets/datasets/metadata/nakanishi2015_ssvep.json"
+"datasets/metadata/openbmi_erp.json" = "eeg/_assets/datasets/metadata/openbmi_erp.json"
+"datasets/metadata/openbmi_mi.json" = "eeg/_assets/datasets/metadata/openbmi_mi.json"
+"datasets/metadata/openbmi_ssvep.json" = "eeg/_assets/datasets/metadata/openbmi_ssvep.json"
+"datasets/metadata/physionet_mi.json" = "eeg/_assets/datasets/metadata/physionet_mi.json"
+"datasets/metadata/platform_ecosystem.json" = "eeg/_assets/datasets/metadata/platform_ecosystem.json"
+"datasets/metadata/tsinghua_bench.json" = "eeg/_assets/datasets/metadata/tsinghua_bench.json"
+"datasets/metadata/tsinghua_beta.json" = "eeg/_assets/datasets/metadata/tsinghua_beta.json"
+"experiments/reports/figures/fig1_multiplatform_benchmark.png" = "eeg/_assets/experiments/reports/figures/fig1_multiplatform_benchmark.png"
+"experiments/reports/figures/fig2_calibration_reliability.png" = "eeg/_assets/experiments/reports/figures/fig2_calibration_reliability.png"
+"experiments/reports/figures/fig3_bds_llm_agency_tradeoff.png" = "eeg/_assets/experiments/reports/figures/fig3_bds_llm_agency_tradeoff.png"
+"experiments/results/exp01_cross_subject_benchmark.csv" = "eeg/_assets/experiments/results/exp01_cross_subject_benchmark.csv"
+"experiments/results/exp02_communicator_simulation.csv" = "eeg/_assets/experiments/results/exp02_communicator_simulation.csv"
+"experiments/results/exp03_ordered.csv" = "eeg/_assets/experiments/results/exp03_ordered.csv"
+"experiments/results/exp04_personalization.csv" = "eeg/_assets/experiments/results/exp04_personalization.csv"
+"experiments/results/summary_stats.json" = "eeg/_assets/experiments/results/summary_stats.json"
 
 [[tool.uv.index]]
 name = "pytorch-cpu"

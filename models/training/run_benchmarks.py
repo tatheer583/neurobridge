@@ -5,17 +5,15 @@ across all locally cached multi-platform datasets, audits causal vs. non-causal 
 posterior calibration + BDS (H2), agency-preserving LM fusion (H3), and low-channel
 Healthy -> Clinical ALS transfer (H4).
 
-Outputs:
-- Trained model checkpoints in `models/checkpoints/` (git-ignored)
-- Subject-level CSVs and JSON summaries in `experiments/results/`
-- Publication-quality figures in `experiments/reports/figures/`
-- Empirical benchmark report in `experiments/reports/benchmark_report.md`
+Each run writes its own checkpoints, CSVs, figures, and report beneath
+experiments/runs/. Reference studies are read-only inputs to the dashboard.
 """
 
 from __future__ import annotations
 
 import json
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +32,7 @@ from communicator.backend.bds_llm import (  # noqa: E402
     evaluate_communicator_suite,
     load_aac_corpora,
 )
-from eeg.data.registry import REPO_ROOT, get_data_dir, load_registry  # noqa: E402
+from eeg.data.registry import WORK_ROOT, get_data_dir, load_registry  # noqa: E402
 from models.baselines.decoders import (  # noqa: E402
     FBCCADecoder,
     RiemannianTSDecoder,
@@ -52,11 +50,6 @@ from models.training.torch_trainer import TorchEEGDecoder, TrainConfig  # noqa: 
 from paradigms.loaders import SubjectEpochSet, apply_alignment, load_subject_epochs  # noqa: E402
 
 console = Console()
-CHECKPOINT_DIR = REPO_ROOT / "models" / "checkpoints"
-RESULTS_DIR = REPO_ROOT / "experiments" / "results"
-FIGURES_DIR = REPO_ROOT / "experiments" / "reports" / "figures"
-REPORT_PATH = REPO_ROOT / "experiments" / "reports" / "benchmark_report.md"
-
 ALS_8CH = ["Fz", "Cz", "Pz", "Oz", "P3", "P4", "PO7", "PO8"]
 PHYSIO_MOTOR_16CH = [
     "Fc5.",
@@ -482,9 +475,10 @@ def _generate_figures(
     exp1_df: pd.DataFrame,
     exp2_df: pd.DataFrame,
     cal_sample_logits: tuple[np.ndarray, np.ndarray, np.ndarray] | None,
+    figures_dir: Path,
 ) -> list[Path]:
-    """Generate publication-quality Matplotlib figures in experiments/reports/figures/."""
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    """Generate Matplotlib figures in the current run."""
+    figures_dir.mkdir(parents=True, exist_ok=True)
     plt.style.use("seaborn-v0_8-whitegrid")
     saved: list[Path] = []
 
@@ -510,7 +504,7 @@ def _generate_figures(
     )
     ax.legend(loc="lower right")
     fig.tight_layout()
-    p1 = FIGURES_DIR / "fig1_multiplatform_benchmark.png"
+    p1 = figures_dir / "fig1_multiplatform_benchmark.png"
     fig.savefig(p1)
     plt.close(fig)
     saved.append(p1)
@@ -541,7 +535,7 @@ def _generate_figures(
         ax.set_ylim(0.45, 1.02)
         ax.legend(loc="upper left")
         fig.tight_layout()
-        p2 = FIGURES_DIR / "fig2_calibration_reliability.png"
+        p2 = figures_dir / "fig2_calibration_reliability.png"
         fig.savefig(p2)
         plt.close(fig)
         saved.append(p2)
@@ -593,7 +587,7 @@ def _generate_figures(
             fontweight="bold",
         )
         fig.tight_layout()
-        p3 = FIGURES_DIR / "fig3_bds_llm_agency_tradeoff.png"
+        p3 = figures_dir / "fig3_bds_llm_agency_tradeoff.png"
         fig.savefig(p3)
         plt.close(fig)
         saved.append(p3)
@@ -607,9 +601,10 @@ def _write_markdown_report(
     stats_summary: dict[str, Any],
     figures: list[Path],
     duration_s: float,
+    report_path: Path,
 ) -> None:
-    """Write the empirical benchmark markdown report to experiments/reports/benchmark_report.md."""
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    """Write the empirical report for this run."""
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     agg1 = summarize_benchmarks(exp1_df)
 
     lines = [
@@ -668,18 +663,24 @@ def _write_markdown_report(
         "",
     ]
     for fig_p in figures:
-        rel = fig_p.relative_to(REPORT_PATH.parent).as_posix()
+        rel = fig_p.relative_to(report_path.parent).as_posix()
         lines.append(f"- `{fig_p.name}`: ![{fig_p.stem}]({rel})")
 
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     """Execute the full multi-platform training, calibration, and communicator benchmark."""
     t_start = time.perf_counter()
-    CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    run = WORK_ROOT / "experiments" / "runs" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    run.mkdir(parents=True, exist_ok=False)
+    checkpoint_dir = run / "checkpoints"
+    results_dir = run / "results"
+    report_path = run / "reports" / "benchmark_report.md"
+    figures_dir = report_path.parent / "figures"
+    checkpoint_dir.mkdir()
+    results_dir.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
 
     exp1_rows: list[dict[str, Any]] = []
     exp2_rows: list[dict[str, Any]] = []
@@ -706,7 +707,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 "als_p300",
                 alignment_mode=mode,
                 model_kind="xdawn_rg",
-                save_final_ckpt=CHECKPOINT_DIR / "p300_als_xdawn_rg_oea.joblib"
+                save_final_ckpt=checkpoint_dir / "p300_als_xdawn_rg_oea.joblib"
                 if mode == "causal_oea"
                 else None,
             )
@@ -720,7 +721,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 alignment_mode=mode,
                 model_kind="eegnet",
                 epochs_dl=epochs_dl,
-                save_final_ckpt=CHECKPOINT_DIR / "p300_als_eegnet_oea.pth" if mode == "causal_oea" else None,
+                save_final_ckpt=checkpoint_dir / "p300_als_eegnet_oea.pth" if mode == "causal_oea" else None,
             )
             exp1_rows.extend(r_dl)
             if mode == "causal_oea":
@@ -749,7 +750,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
             "bnci2014_009_p300",
             alignment_mode="causal_oea",
             model_kind="xdawn_rg",
-            save_final_ckpt=CHECKPOINT_DIR / "p300_healthy_xdawn_rg_oea.joblib",
+            save_final_ckpt=checkpoint_dir / "p300_healthy_xdawn_rg_oea.joblib",
         )
         exp1_rows.extend(r_hp)
         if als_causal:
@@ -772,7 +773,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                     "bciciv_2a",
                     alignment_mode=mode,
                     model_kind="riemannian_ts",
-                    save_final_ckpt=CHECKPOINT_DIR / "mi_bciciv2a_riemannian_oea.joblib"
+                    save_final_ckpt=checkpoint_dir / "mi_bciciv2a_riemannian_oea.joblib"
                     if mode == "causal_oea"
                     else None,
                 )
@@ -784,7 +785,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 alignment_mode="causal_oea",
                 model_kind="eegnet",
                 epochs_dl=epochs_dl,
-                save_final_ckpt=CHECKPOINT_DIR / "mi_bciciv2a_eegnet_oea.pth",
+                save_final_ckpt=checkpoint_dir / "mi_bciciv2a_eegnet_oea.pth",
             )
         )
         exp1_rows.extend(
@@ -794,7 +795,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 alignment_mode="causal_oea",
                 model_kind="shallow",
                 epochs_dl=epochs_dl,
-                save_final_ckpt=CHECKPOINT_DIR / "mi_bciciv2a_shallow_oea.pth",
+                save_final_ckpt=checkpoint_dir / "mi_bciciv2a_shallow_oea.pth",
             )
         )
         exp1_rows.extend(
@@ -814,7 +815,7 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 "physionet_mi",
                 alignment_mode="causal_oea",
                 model_kind="riemannian_ts",
-                save_final_ckpt=CHECKPOINT_DIR / "mi_physionet_riemannian_oea.joblib",
+                save_final_ckpt=checkpoint_dir / "mi_physionet_riemannian_oea.joblib",
             )
         )
 
@@ -933,11 +934,11 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
     if exp1_df.empty:
         raise ValueError("No benchmark rows. Check cached datasets before training.")
     exp1_df["roc_auc"] = pd.to_numeric(exp1_df["roc_auc"], errors="raise")
-    exp1_df.to_csv(RESULTS_DIR / "exp01_cross_subject_benchmark.csv", index=False)
+    exp1_df.to_csv(results_dir / "exp01_cross_subject_benchmark.csv", index=False)
     if not exp2_df.empty:
-        exp2_df.to_csv(RESULTS_DIR / "exp02_communicator_simulation.csv", index=False)
+        exp2_df.to_csv(results_dir / "exp02_communicator_simulation.csv", index=False)
     else:
-        console.print("[yellow]No EXP-02 rows. Any prior simulation CSV is unchanged.[/yellow]")
+        console.print("[yellow]No EXP-02 rows for this run.[/yellow]")
 
     if not exp1_df.empty:
         mi_none = exp1_df[
@@ -983,11 +984,22 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
                 sub_naive["overcorrection_rate"].to_numpy(), sub_nb["overcorrection_rate"].to_numpy()
             )
 
-    (RESULTS_DIR / "summary_stats.json").write_text(json.dumps(stats_summary, indent=2), encoding="utf-8")
+    (results_dir / "summary_stats.json").write_text(json.dumps(stats_summary, indent=2), encoding="utf-8")
 
-    figures = _generate_figures(exp1_df, exp2_df, cal_sample_logits)
+    figures = _generate_figures(exp1_df, exp2_df, cal_sample_logits, figures_dir)
     duration_s = time.perf_counter() - t_start
-    _write_markdown_report(exp1_df, exp2_df, stats_summary, figures, duration_s)
+    _write_markdown_report(exp1_df, exp2_df, stats_summary, figures, duration_s, report_path)
+    # Only complete runs may be selected as dashboard inputs.
+    manifest = {
+        "run_id": run.name,
+        "source": "offline_research",
+        "exp01_rows": len(exp1_df),
+        "exp02_rows": len(exp2_df),
+        "figures": [p.name for p in figures],
+    }
+    pending = run / "manifest.tmp"
+    pending.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    pending.replace(run / "manifest.json")
 
     tbl = Table(title=f"NeuroBridge Multi-Platform Training Complete ({duration_s:.1f}s)")
     tbl.add_column("Dataset")
@@ -1006,8 +1018,8 @@ def run_all_benchmarks(epochs_dl: int = 12) -> dict[str, Any]:
             f"{r.ece_raw:.3f} -> {r.ece_cal:.3f}",
         )
     console.print(tbl)
-    console.print(f"[bold green]Saved report:[/bold green] {REPORT_PATH}")
-    return {"exp1_rows": len(exp1_df), "exp2_rows": len(exp2_df), "figures": [str(f) for f in figures]}
+    console.print(f"[bold green]Saved report:[/bold green] {report_path}")
+    return {"run_id": run.name, "exp1_rows": len(exp1_df), "exp2_rows": len(exp2_df), "figures": [str(f) for f in figures]}
 
 
 if __name__ == "__main__":

@@ -254,11 +254,11 @@
     </section>
     <section class="card full-span">
       <h2>
-        <span>EXP-01 — Historical offline benchmarks</span>
+        <span id="studyTitle">EXP-01 — Historical offline benchmarks</span>
         <span id="ckptCount" class="pill">Multi-Platform Benchmarks</span>
       </h2>
       <div style="overflow-x:auto;">
-        <p>Historical filter labels describe the requested settings. Resampled runs could use future samples and some channel selections differed from the request. These results do not validate live use.</p>
+        <p id="studyNotice">Historical filter labels describe the requested settings. Resampled runs could use future samples and some channel selections differed from the request. These results do not validate live use.</p>
         <table id="exp1Table">
           <thead>
             <tr>
@@ -439,6 +439,10 @@
       document.getElementById("ckptCount").textContent = `${h.checkpoint_count} Saved Models`;
 
       const b = await fetch("/api/benchmarks").then(r => r.json());
+      if (b.run_id) {
+        el("studyTitle").textContent = "EXP-01 — Local offline run " + b.run_id;
+        el("studyNotice").textContent = "EXP-01 and EXP-02 use the selected run. Replay and personalization still show reference studies.";
+      }
       const tb1 = document.querySelector("#exp1Table tbody");
       tb1.innerHTML = (b.exp01 || []).map(r => `
         <tr>

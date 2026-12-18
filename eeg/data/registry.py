@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +13,28 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-METADATA_DIR = REPO_ROOT / "datasets" / "metadata"
+_BUNDLE = Path(str(files("eeg").joinpath("_assets")))
+_INSTALLED = _BUNDLE.is_dir()
+REFERENCE_ROOT = _BUNDLE if _INSTALLED else REPO_ROOT
+WORK_ROOT = Path.home() / ".neurobridge" if _INSTALLED else REPO_ROOT
+METADATA_DIR = REFERENCE_ROOT / "datasets" / "metadata"
+
+
+def benchmark_root() -> Path:
+    """Use the frozen studies unless a specific completed local run was selected."""
+    run_id = os.environ.get("NEUROBRIDGE_RUN_ID")
+    if not run_id:
+        return REFERENCE_ROOT / "experiments"
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z", run_id):
+        raise ValueError("Invalid NeuroBridge run ID")
+    runs = (WORK_ROOT / "experiments" / "runs").resolve()
+    run = (runs / run_id).resolve()
+    if run.parent != runs or not (run / "manifest.json").is_file():
+        raise ValueError("No complete benchmark run for the selected ID")
+    manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("run_id") != run_id or manifest.get("source") != "offline_research":
+        raise ValueError("Unexpected benchmark manifest")
+    return run
 
 
 class DatasetMetadata(BaseModel):
@@ -44,11 +67,11 @@ def get_data_dir(create: bool = True) -> Path:
 
     Also exports ``MNE_DATA`` so MOABB/MNE caches stay strictly inside this folder.
     """
-    load_dotenv(REPO_ROOT / ".env", override=False)
+    load_dotenv(WORK_ROOT / ".env", override=False)
     raw_setting = os.environ.get("NEUROBRIDGE_DATA_DIR", "./datasets/raw")
     data_path = Path(raw_setting)
     if not data_path.is_absolute():
-        data_path = (REPO_ROOT / data_path).resolve()
+        data_path = (WORK_ROOT / data_path).resolve()
     if create:
         data_path.mkdir(parents=True, exist_ok=True)
     os.environ["MNE_DATA"] = str(data_path)
