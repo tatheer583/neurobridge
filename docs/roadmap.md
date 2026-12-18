@@ -1,5 +1,15 @@
 # Roadmap
 
+## NeuroBridge 2.0
+
+The repository audit and [baseline repairs](phase-2.md) precede the [Phase 3 manual workspace](../communicator/README.md#communication-workspace). A manual session supports English and Urdu, grouped switch input, screen display and local speech when a suitable device voice is available. The single-file board stays available as a fallback.
+
+Future work includes opt-in local webcam calibration and intentional blink input, evaluated voice packs and sentence suggestions, confirmed caregiver communication, optional cloud integration and a separately validated live EEG adapter. None of those future services is available in the manual workspace.
+
+## Original research milestones
+
+The numbered phases below describe the earlier EEG research track. Its completion marks do not establish hardware readiness or clinical validation.
+
 ## Phase 1 — Research Foundation
 - [x] Literature review ([`research/literature-review/`](../research/literature-review/README.md))
 - [x] Define research gap and publishable tracks ([`research/research-gap.md`](../research/research-gap.md))

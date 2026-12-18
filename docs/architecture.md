@@ -1,10 +1,14 @@
 # Architecture
 
-## Overview
+## NeuroBridge 2.0 · Current runtime boundaries
 
-NeuroBridge is organized as a strictly layered, **causality-enforced** research-to-application pipeline designed so the **exact same preprocessing, decoding, calibration, and communicator code** runs seamlessly on both:
-1. **Simulated real-time replay** of public EEG datasets via `MNE-LSL` (`PlayerRaw` → `StreamLSL`), and
-2. **Physical EEG hardware** (OpenBCI / BrainFlow / clinical LSL amplifiers) with zero downstream code changes.
+The portable board is a single HTML file. The assisted workspace runs separately on loopback with `neurobridge assist`. It serves a bilingual interface from `communicator/workspace/` and a read-only capability description at `/api/v2/capabilities`. The browser owns draft text, undo, review and switch navigation. Both language dictionaries ship with the initial page. A content security policy disallows outgoing fetches and socket connections from the workspace. There is no message submission endpoint.
+
+The research dashboard runs under `neurobridge serve`. Its speller uses synthetic scores. The EEG experiments run separately on recordings. See [research limitations](phase-2.md) and [workspace instructions](../communicator/README.md#communication-workspace).
+
+## Earlier research design
+
+The remainder of this document records the original research design. Shared processing across recorded and physical streams, end-to-end latency goals, runtime safeguards, language model integration and hardware support are proposals that require independent validation. The current LSL consumer supports replay only.
 
 ### Pipeline Layers
 

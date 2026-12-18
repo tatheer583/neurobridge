@@ -1,5 +1,24 @@
 # Communication tools
 
+## Communication workspace
+
+From the repository root, run `uv run --no-sync neurobridge assist` in the installed research environment. Open [Communicate](http://127.0.0.1:8010/communicate). The workspace starts on loopback only. Use Ctrl+C in that terminal to stop it.
+
+For a smaller installation, use the [two-package setup](../README.md#try-it) or install FastAPI and Uvicorn into a dedicated Python 3.11 environment. From the checkout, the following command uses the active environment and needs no internet once those dependencies are installed.
+
+```sh
+python -m uvicorn communicator.assist.app:app --host 127.0.0.1 --port 8010 --no-proxy-headers --no-access-log
+```
+
+- Choose English or اردو. Switching languages keeps the draft. Each language has its own keyboard, common phrases and personal list.
+- Type, tap a phrase or use the on-screen keyboard. A selection replaces highlighted text. **Clear** can be reversed with **Undo**. **Show message** opens a large reading view. Scroll controls appear for long messages.
+- **Save phrase** previews the exact text. Cancel leaves the list unchanged. Find your phrases under **Saved**. Use the trash button beside an entry to review its removal.
+- **Speak** requires a voice the browser reports as local. English supports regional English voices. Urdu requires a Pakistani Urdu voice tagged `ur-PK`. No voice pack is bundled. Use **Settings** to inspect available voices. Editing the draft, switching language, pressing Escape or using **Stop speech** cancels playback.
+- **Start scan** outlines groups in turn. Press Space to enter a group, then Space again to choose an item. A switch that sends Space works the same way. The group cycle includes language, settings, editing and stopping. Open dialogs scan their own controls. A held key does not select repeatedly. Escape, Tab, loss of focus or direct interaction stops the scan. Set the pace from 1 to 6 seconds per step under **Settings**.
+- **Settings → Erase session** asks for confirmation. It removes the draft, undo history and personal phrases in both languages. Cancel is initially focused. Closing or reloading the page starts a new session.
+
+The workspace keeps text in browser memory. It has no send operation or external model, requests no camera or microphone permissions, and does not write browser storage. The page continues working after the server stops until you reload it. The device's keyboard, browser extensions, operating system and speech implementation have their own privacy behavior. Use invented text for testing. The [portable board](frontend/board.html) remains independent and opens without a server. Your draft does not transfer.
+
 ## Use the board without a server
 
 Open [board.html](frontend/board.html) directly in a modern browser. A copy of that single file works offline. Choose English or Urdu. You can type, select phrases or open the on-screen keyboard. Switching languages keeps the existing draft. Personal phrases last only for the current session.
@@ -32,4 +51,4 @@ Tied row or column maxima return `decision="abstain"` with a null `selected_symb
 
 ## Browser integration test
 
-With the Python virtual environment set up, Chrome installed and port 18847 free, run `npm install --no-save --package-lock=false playwright-core` and `node tests/browser.cjs` from the repository root. The script runs a temporary loopback server and headless Chrome. It checks the two layouts, editing, switch selection, dashboard results, review and cancellation. Physical switches, screen readers and voice playback require separate evaluation.
+With the full Python environment, Chrome and Node 22 installed and ports 18847 and 18848 free, run `npm ci --ignore-scripts` and `npm test` from the repository root. Node, Playwright Core and axe-core are development tools only. The tests cover the dashboard, direct-file board, offline workspace, mobile layout, grouped scanning, review, cancellation and session erase. The speech tests use controlled voice lists and play no audio. Physical switches, screen readers, native language review and pronunciation need separate evaluation.

@@ -1,14 +1,22 @@
 # NeuroBridge
 
-NeuroBridge is an open research project for accessible communication and EEG-based spelling. It includes a **standalone English and Urdu communication board**, a synthetic P300 simulator and reproducible offline experiments on recorded EEG.
+NeuroBridge is an open research project for accessible communication and EEG-based spelling. It includes a **local English and Urdu communication workspace**, a standalone offline board, a synthetic P300 simulator and reproducible experiments on recorded EEG.
 
-**Research prototype.** The board uses manual input. The simulator generates scores. Neither connects to a headset, alerts a caregiver or provides a clinically validated communication service.
+**Research prototype.** Communication uses manual input. The separate simulator generates scores. No part of the workspace connects to a headset, alerts a caregiver or provides an emergency service.
 
 ## Try it
 
 Open [the offline board](communicator/frontend/board.html) from a local copy in a browser. No installation or internet connection is required for the board. Use phrases, typing or switch scanning. Show a message in large print or request a device-local voice. See the [access and privacy guide](communicator/README.md).
 
-For the research dashboard, run these commands in the repository root using Python 3.11 and uv.
+For the **communication workspace**, launch a local server from the repository root with Python 3.11 and uv.
+
+```sh
+uv run --no-project --with fastapi --with uvicorn python -m uvicorn communicator.assist.app:app --host 127.0.0.1 --port 8010 --no-proxy-headers --no-access-log
+```
+
+Open [Communicate](http://127.0.0.1:8010/communicate). The initial installation may need internet. A checkout with the full environment installed can use `uv run --no-sync neurobridge assist` directly. See [workspace instructions](communicator/README.md#communication-workspace) for grouped scanning, local voices and offline use.
+
+For the **research dashboard**, run these commands separately.
 
 ```sh
 uv sync --locked --extra dev
@@ -56,6 +64,6 @@ uv build --wheel
 uv run python -I tests/check_wheel.py dist
 ```
 
-The [Chrome interaction check](communicator/README.md#browser-integration-test) is optional. It runs separately from pytest.
+The [Chrome interaction checks](communicator/README.md#browser-integration-test) run separately from pytest.
 
 Code is distributed under the [MIT license](LICENSE). Dataset terms apply separately.
