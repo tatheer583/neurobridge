@@ -36,7 +36,7 @@ def build_epochs(
             X = notch_filter(X, sfreq_out, freq=notch)
         X = bandpass_filter(X, sfreq_out, l_freq=l_freq, h_freq=h_freq)
         X, sfreq_out = resample(X, sfreq_out, target_sfreq, axis=-1)
-        y = np.asarray(rec["target"])
+        y = np.asarray(rec["target"]) if rec["target"] is not None else None
         codes = np.asarray(rec["codes"])
         char_ids = np.asarray(rec["char_id"])
         reps = np.asarray(rec["rep"])
@@ -88,6 +88,12 @@ def run_pipeline(
     return_model=False,
 ):
     """Train on ``train_rec`` and evaluate on ``test_rec``."""
+    if train_rec.get("target") is None or test_rec.get("target") is None:
+        raise ValueError("Training and evaluation require flash ground truth")
+    if "?" in test_rec["char_labels"] or not len(test_rec["char_labels"]):
+        raise ValueError("Character evaluation requires TargetChar ground truth")
+    if not len(train_rec["target"]) or not len(test_rec["target"]):
+        raise ValueError("No usable epochs for training or evaluation")
     train = build_epochs(
         train_rec,
         tmin=tmin,

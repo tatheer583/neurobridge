@@ -63,6 +63,8 @@ def main(argv=None):
             raise SystemExit("bci3ds2 requires --train-file and --test-file")
         train_rec = load_bci_competition_iii(args.train_file, sfreq=args.sfreq)
         test_rec = load_bci_competition_iii(args.test_file, sfreq=args.sfreq)
+        if train_rec["target"] is None or test_rec["target"] is None or "?" in test_rec["char_labels"]:
+            raise SystemExit("Scoring requires labeled training flashes and test TargetChar ground truth")
         dataset_desc = f"bci3ds2 ({os.path.basename(args.train_file)})"
 
     result = run_pipeline(

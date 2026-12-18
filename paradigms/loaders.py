@@ -16,6 +16,7 @@ from scipy.signal import butter, filtfilt
 from eeg.artifact_detection.quality import CausalArtifactGate
 from eeg.data.registry import get_data_dir, instantiate_moabb_dataset, load_registry
 from eeg.preprocessing.causal import CausalBandpassFilter, OnlineEuclideanAligner
+from eeg.preprocessing.rate import CausalResampler
 
 
 @dataclass
@@ -104,23 +105,30 @@ def _filter_raw_data(
     eeg_picks = mne.pick_types(raw_copy.info, eeg=True, exclude="bads")
     raw_copy.pick(eeg_picks)
 
-    if pick_channels:
-        # Case-insensitive matching to handle Montage naming differences (e.g. 'PZ' vs 'Pz')
-        lower_to_actual = {ch.lower(): ch for ch in raw_copy.ch_names}
-        matched = [lower_to_actual[c.lower()] for c in pick_channels if c.lower() in lower_to_actual]
-        if len(matched) == len(pick_channels):
-            raw_copy.pick(matched)
-            raw_copy.reorder_channels(matched)
+    # PhysioNet EDF labels can have trailing dot padding, e.g. Cz..
+    def key(name):
+        return name.strip().rstrip(".").casefold()
 
-    if target_sfreq is not None and abs(float(raw_copy.info["sfreq"]) - target_sfreq) > 1.0:
-        raw_copy.resample(target_sfreq, verbose="ERROR")
+    actual = {key(ch): ch for ch in raw_copy.ch_names}
+    if len(actual) != len(raw_copy.ch_names) or "" in actual:
+        raise ValueError("Ambiguous EEG channel names")
+    if pick_channels is not None:
+        requested = [key(ch) for ch in pick_channels]
+        if not requested or len(requested) != len(set(requested)):
+            raise ValueError("Expected a nonempty list of distinct EEG channels")
+        missing = [name for name in pick_channels if key(name) not in actual]
+        if missing:
+            raise ValueError(f"Missing requested EEG channels: {missing}")
+        raw_copy.pick([actual[ch] for ch in requested])
 
-    sfreq = float(raw_copy.info["sfreq"])
-    data = raw_copy.get_data()  # Volts (or raw units depending on loader)
-    # Normalize robustly to microvolts if values look like Volts (< 0.05 median abs)
-    med_abs = float(np.median(np.abs(data)))
-    if 0.0 < med_abs < 1e-2:
-        data = data * 1e6
+    native = float(raw_copy.info["sfreq"])
+    sfreq = native if target_sfreq is None else float(target_sfreq)
+    # MNE EEG data are SI volts. Never infer units from later signal amplitudes.
+    if native != sfreq and not causal:
+        raw_copy.resample(sfreq, verbose="ERROR")
+    data = raw_copy.get_data(units="uV")
+    if native != sfreq and causal:
+        data = CausalResampler(native, sfreq, len(data)).process(data)
 
     if causal:
         filt = CausalBandpassFilter(
@@ -223,6 +231,8 @@ def load_subject_epochs(
                 target_sfreq=target_sfreq,
                 pick_channels=pick_channels,
             )
+            if final_ch_names and (final_sfreq != sfreq or final_ch_names != ch_names):
+                raise ValueError("Inconsistent channel order or sampling rate across runs")
             final_sfreq = sfreq
             final_ch_names = ch_names
 
@@ -236,7 +246,7 @@ def load_subject_epochs(
                 ev_int = int(ev_code)
                 if ev_int not in active_code_to_label:
                     continue
-                s0 = int(round(sample_idx * scale)) + start_off
+                s0 = int(round((sample_idx - raw.first_samp) * scale)) + start_off
                 s1 = s0 + n_times
                 if s0 < 0 or s1 > total_samples:
                     continue

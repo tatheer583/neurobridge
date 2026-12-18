@@ -20,7 +20,8 @@ def load_bci_competition_iii(
     pre-cut ``epochs`` (n_epochs, n_channels, n_times) plus per-epoch metadata.
 
     Test files do not contain ``StimulusType``; target labels are then recomputed
-    from ``TargetChar`` when available, otherwise set to ``False``.
+    from ``TargetChar`` when available. Without either field, ``target`` is
+    None and the recording can only be used for unscored inference.
     """
     from scipy.io import loadmat
 
@@ -36,15 +37,34 @@ def load_bci_competition_iii(
     signal = np.asarray(mat["Signal"], dtype=float)
     if signal.ndim != 3:
         raise ValueError(f"unexpected Signal shape {signal.shape}")
-    # Accept (chars, samples, ch) or (chars, ch, samples).
-    if signal.shape[1] < signal.shape[2]:
-        signal = np.transpose(signal, (0, 2, 1))
-    n_chars, n_channels, n_samples = signal.shape
+    n_chars = signal.shape[0]
 
-    flashing = np.asarray(mat["Flashing"]).squeeze()
-    stim_code = np.asarray(mat["StimulusCode"]).squeeze()
-    stim_type = np.asarray(mat["StimulusType"]).squeeze() if "StimulusType" in mat else None
-    target_char = np.asarray(mat["TargetChar"]).squeeze() if "TargetChar" in mat else None
+    def markers(name):
+        value = np.asarray(mat[name])
+        if value.ndim != 2 or value.shape[0] != n_chars or not np.isfinite(value).all():
+            raise ValueError(f"Invalid {name}, expected finite character-by-sample markers")
+        return value
+
+    flashing = markers("Flashing")
+    stim_code = markers("StimulusCode")
+    stim_type = markers("StimulusType") if "StimulusType" in mat else None
+    if stim_code.shape != flashing.shape or (stim_type is not None and stim_type.shape != flashing.shape):
+        raise ValueError("Inconsistent marker lengths")
+    if stim_type is not None and not np.isin(stim_type, [0, 1]).all():
+        raise ValueError("Invalid StimulusType")
+    sample_axes = [axis for axis in (1, 2) if signal.shape[axis] == flashing.shape[1]]
+    if len(sample_axes) != 1:
+        raise ValueError("Cannot identify a unique Signal sample axis from Flashing")
+    signal = np.moveaxis(signal, sample_axes[0], 2)
+    _, n_channels, n_samples = signal.shape
+
+    # MATLAB can store one string for the whole sequence or separate characters.
+    target_char = None
+    if "TargetChar" in mat:
+        chars = np.asarray(mat["TargetChar"]).ravel()
+        target_char = "".join(str(np.asarray(c).item()) for c in chars)
+        if len(target_char) != n_chars or any(c not in matrix for c in target_char):
+            raise ValueError("Expected one valid TargetChar per character")
 
     i0 = int(round(tmin * sfreq))
     i1 = int(round(tmax * sfreq))
@@ -67,7 +87,7 @@ def load_bci_competition_iii(
         label = ""
         tgt_codes = set()
         if target_char is not None:
-            label = str(np.asarray(target_char).ravel()[ci])[:1]
+            label = target_char[ci]
             pos = np.argwhere(matrix == label)
             if len(pos):
                 row, col = int(pos[0][0]), int(pos[0][1])
@@ -81,12 +101,14 @@ def load_bci_competition_iii(
             if start < 0 or stop > n_samples:
                 continue
             code = int(sc[onset])
+            if not 1 <= code <= 12 or code != sc[onset]:
+                raise ValueError("Invalid flash code at onset")
             if st is not None:
                 is_target = bool(st[onset])
-            elif tgt_codes:
-                is_target = code in tgt_codes
+                if tgt_codes and is_target != (code in tgt_codes):
+                    raise ValueError("StimulusType and TargetChar disagree")
             else:
-                is_target = False
+                is_target = code in tgt_codes
             epochs.append(signal[ci, :, start:stop])
             codes.append(code)
             targets.append(is_target)
@@ -105,7 +127,7 @@ def load_bci_competition_iii(
         "sfreq": float(sfreq),
         "ch_names": [f"EEG{i + 1:03d}" for i in range(n_channels)],
         "codes": np.asarray(codes, dtype=int),
-        "target": np.asarray(targets, dtype=bool),
+        "target": np.asarray(targets, dtype=bool) if stim_type is not None or target_char is not None else None,
         "char_id": np.asarray(char_ids, dtype=int),
         "rep": np.asarray(reps, dtype=int),
         "char_labels": np.asarray(char_labels),
