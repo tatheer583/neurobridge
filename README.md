@@ -2,9 +2,11 @@
 
 NeuroBridge is an open research project for accessible communication and EEG-based spelling. It includes a **local English and Urdu communication workspace**, a standalone offline board, a synthetic P300 simulator and reproducible experiments on recorded EEG.
 
-**Research prototype.** Communication uses manual input. The separate simulator generates scores. No part of the workspace connects to a headset, alerts a caregiver or provides an emergency service.
+**Research prototype.** The manual workspace, experimental eye keyboard and EEG simulator operate separately. No part of the workspace connects to a headset, alerts a caregiver or provides an emergency service.
 
 ## Try it
+
+**Phase 4** · [Eye typing](docs/phase-4.md) adds opt-in blink scanning, gaze dwell and gaze with blink confirmation in English and Urdu. It edits a private draft in a separate tab. The camera starts only on request. See the [verified recording inventory](datasets/README.md#verified-local-collection) for the six EEG benchmark inputs.
 
 Open [the offline board](communicator/frontend/board.html) from a local copy in a browser. No installation or internet connection is required for the board. Use phrases, typing or switch scanning. Show a message in large print or request a device-local voice. See the [access and privacy guide](communicator/README.md).
 

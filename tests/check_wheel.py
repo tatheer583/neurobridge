@@ -33,6 +33,10 @@ def main():
             page = workspace.get("/communicate")
             assert page.status_code == 200 and "مجھے وقفہ چاہیے" in page.text
             assert workspace.get("/board").status_code == 200
+            assert workspace.get("/vision").status_code == 200
+            assert workspace.get("/vision/blink.js").status_code == 200
+            assert "eeg/data/recordings.json" in assets
+            assert not any(name.endswith((".wasm", ".task", ".fif", ".edf")) for name in assets)
             for name in assist.ASSETS:
                 assert workspace.get(f"/assets/{name}").status_code == 200
             assert Path(server.__file__).is_relative_to(root)

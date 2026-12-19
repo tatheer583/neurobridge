@@ -12,10 +12,10 @@
   "n_eeg_channels": 8,
   "channels": ["Oz", "O1", "O2", "POz", "PO3", "PO4", "PO7", "PO8"],
   "frequencies_hz": [13.0, 17.0, 21.0],
-  "estimated_size_mb": 160,
+  "estimated_size_mb": 86,
   "starter_recommended": false,
   "citation": "Kalunga, E. K., Chevallier, S., Barthelemy, Q., Djouani, K., Monacelli, E., & Hamam, Y. (2016). Online SSVEP-based BCI using Riemannian geometry. Neurocomputing, 191, 55-68.",
   "doi": "10.1016/j.neucom.2016.01.007",
-  "license": "Open Access (Zenodo / MOABB)",
+  "license": "NEMAR nm000123: CC-BY-4.0",
   "role": "Zenodo-hosted 8-channel Riemannian SSVEP cross-platform validation cohort"
 }

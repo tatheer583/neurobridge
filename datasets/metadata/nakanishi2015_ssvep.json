@@ -17,6 +17,6 @@
   "starter_recommended": true,
   "citation": "Nakanishi, M., Wang, Y., Wang, Y.-T., & Jung, T.-P. (2015). A comparison study of canonical correlation analysis based methods for detecting steady-state visual evoked potentials. PLoS ONE, 10(10), e0140703.",
   "doi": "10.1371/journal.pone.0140703",
-  "license": "Open Access (GitHub / NEMAR nm000118)",
+  "license": "NEMAR nm000118: Unknown. Check upstream terms before reuse.",
   "role": "Compact 8-channel occipital JFPM SSVEP starter benchmark (H2, H4)"
 }

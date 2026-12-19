@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -33,6 +35,45 @@ MULTI_PLATFORM_CURATED: list[tuple[str, str | None]] = [
     ("physionet_mi", "1-6"),  # PhysioNet MIT EEGMMIDB (6 subjects, 64 ch)
     ("kalunga2016_ssvep", "1-4"),  # Zenodo / UVSQ (4 subjects, 8 ch SSVEP)
 ]
+
+
+def audit_cache(root: Path, plan: dict, expanded: bool) -> dict:
+    """Count each recording once and check every present copy against the pinned digest."""
+    results = {}
+    for dataset, spec in plan.items():
+        expected = dict(spec["files"])
+        if expanded:
+            expected.update(spec["additional"])
+        row = {"expected": len(expected), "verified": 0, "bytes": 0, "missing": [], "invalid": []}
+        for name, digest in expected.items():
+            copies = [root / folder / name for folder in spec["roots"]]
+            found = [p for p in copies if p.is_file()]
+            if not found:
+                row["missing"].append(name)
+                continue
+            valid = True
+            for path in found:
+                with path.open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                        row["invalid"].append(path.relative_to(root).as_posix())
+                        valid = False
+            if valid:
+                row["verified"] += 1
+                row["bytes"] += found[0].stat().st_size
+        results[dataset] = row
+    return results
+
+
+@app.command("verify")
+def verify_cache(
+    expanded: bool = typer.Option(False, "--expanded", help="Include all BNCI 009 and Kalunga runs."),
+) -> None:
+    """Verify the six benchmark inputs offline. Print JSON and exit nonzero for any gaps."""
+    plan = json.loads(Path(__file__).with_name("recordings.json").read_text(encoding="utf-8"))
+    report = audit_cache(get_data_dir(create=False), plan, expanded)
+    typer.echo(json.dumps(report, indent=2))
+    if any(row["expected"] != row["verified"] for row in report.values()):
+        raise typer.Exit(code=1)
 
 
 def _parse_subjects(subjects_str: str | None, valid_subjects: list[int]) -> list[int]:

@@ -13,10 +13,10 @@
   "channels": ["Fz", "Cz", "Pz", "Oz", "P3", "P4", "PO7", "PO8"],
   "reference": "linked_earlobes",
   "event_markers": {"Target": 2, "NonTarget": 1},
-  "estimated_size_mb": 45,
+  "estimated_size_mb": 173,
   "starter_recommended": true,
   "citation": "Riccio, A., Simione, L., Schettini, F., Pizzimenti, A., Inghilleri, M., Belardinelli, M. O., Mattia, D., & Cincotti, F. (2013). Attention and P300-based BCI performance in people with amyotrophic lateral sclerosis. Frontiers in Human Neuroscience, 7, 732.",
   "doi": "10.3389/fnhum.2013.00732",
-  "license": "CC-BY / BNCI Horizon 2020 Open Access",
+  "license": "NEMAR nm000169: CC-BY-NC-ND-4.0",
   "role": "Clinical healthy-to-ALS low-channel transfer anchor (H2, H3, H4)"
 }

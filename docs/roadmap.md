@@ -4,7 +4,9 @@
 
 The repository audit and [baseline repairs](phase-2.md) precede the [Phase 3 manual workspace](../communicator/README.md#communication-workspace). A manual session supports English and Urdu, grouped switch input, screen display and local speech when a suitable device voice is available. The single-file board stays available as a fallback.
 
-Future work includes opt-in local webcam calibration and intentional blink input, evaluated voice packs and sentence suggestions, confirmed caregiver communication, optional cloud integration and a separately validated live EEG adapter. None of those future services is available in the manual workspace.
+**Phase 4 prototype** · [Eye typing](phase-4.md) adds opt-in camera preview, blink practice, personal gaze calibration and four large choices for English and Urdu. The [recording inventory](../datasets/README.md#verified-local-collection) covers the existing EEG experiments independently. The manual workspace remains camera-free.
+
+Future work includes physical camera and participant evaluation, evaluated voice packs and sentence suggestions, confirmed caregiver communication, optional cloud integration and a separately validated live EEG adapter.
 
 ## Original research milestones
 

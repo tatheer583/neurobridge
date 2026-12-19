@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
+from communicator.assist.vision import vision_router
 from communicator.backend.local import LocalResearchOnly
 
 WORKSPACE = Path(__file__).resolve().parents[1] / "workspace"
@@ -27,6 +28,7 @@ HEADERS = {
 def create_app() -> FastAPI:
     service = FastAPI(title="NeuroBridge · Communicate", openapi_url=None)
     service.add_middleware(LocalResearchOnly)
+    service.include_router(vision_router(HEADERS))
 
     @service.get("/")
     def home():

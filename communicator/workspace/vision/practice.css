@@ -1,0 +1,114 @@
+.wrap { max-width: 960px }
+main.wrap { display: grid; gap: 1.25rem; padding-block: 2rem }
+main > p { color: var(--muted); max-width: 76ch; line-height: 1.65 }
+h1 { font-size: clamp(1.6rem, 4vw, 2.1rem) }
+#indicator {
+  padding: .45rem .9rem; border-radius: 2rem; font-weight: 650;
+  background: #e4e9f3; color: #394a68;
+}
+#indicator.live { background: #fee6e9; color: #95253c }
+section {
+  background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+  padding: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem;
+  align-items: center; box-shadow: var(--shadow)
+}
+.feed {
+  position: relative; aspect-ratio: 4/3; border-radius: 14px; overflow: hidden;
+  background: #e9e9fe; color: var(--accent); display: grid; place-items: center;
+}
+video { position: absolute; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); background: var(--ink) }
+#placeholder { display: grid; justify-items: center; gap: .75rem; font-weight: 600 }
+.panel { display: grid; gap: 1rem; min-width: 0 }
+#instruction { font-size: 1.16rem; line-height: 1.6 }
+#progress { color: var(--accent); font-weight: 650; min-height: 1.7em; padding-top: .5em }
+#stop { color: white; background: var(--danger); border-color: var(--danger) }
+main > a { justify-self: start }
+@media (max-width: 720px) {
+  main.wrap { padding-block: 1rem; gap: .85rem }
+  section { grid-template-columns: 1fr; padding: .9rem; gap: 1rem }
+  .feed { width: min(100%, 36vh); justify-self: center }
+  .panel { gap: .6rem }
+  .toolbar button { flex: 1 1 9rem }
+}
+#setup .toolbar { gap: .6rem }
+.top { justify-content: space-between; gap: .5rem }
+#station {
+  width: min(96%, 1320px); height: calc(100dvh - 84px); margin-inline: auto;
+  display: grid; grid-template-rows: auto auto 3.4rem minmax(190px,1fr) auto;
+  gap: .5rem; padding: .7rem 0; align-content: start;
+}
+#station h1 { font-size: 1.28rem }
+#station .line { gap: .4rem }
+#station button { padding: .38rem .9rem }
+#editor { display: flex; align-items: center; gap: .65rem }
+#editor .toolbar { width: auto; flex-wrap: nowrap }
+#editor.conceal { visibility: hidden }
+#draft {
+  margin: 0; resize: none; min-height: 3.65rem; background: var(--card);
+  flex: 1; min-width: 0; border-color: var(--border);
+}
+#guide { color: var(--muted); font-size: 1.03rem; align-self: center; text-align: center }
+#field { position: relative; min-height: 0; background: #e4e9fa; border-radius: 20px }
+#choices {
+  position: absolute; inset: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr));
+}
+#station #choices button {
+  position: relative; font-size: clamp(1.35rem, 3.3vw, 3rem); line-height: 1.28;
+  border-radius: 18px; padding: .25em .5em; border-width: 2px; overflow: auto;
+}
+#station #choices button.target { border-color: var(--accent); color: #352893; background: #eeedff; box-shadow: inset 0 0 0 4px var(--primary) }
+#choices progress { display: none; position: absolute; width: 70%; height: .85rem; bottom: 8%; accent-color: var(--accent) }
+#choices .target progress { display: block }
+#center, #dot {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  pointer-events: none; color: white; background: var(--accent); border-radius: 50%;
+  width: 3rem; height: 3rem; display: grid; place-items: center; font: 700 2rem/1 system-ui;
+  box-shadow: 0 0 0 6px white;
+}
+#dot { background: #192640; width: 2.25rem; height: 2.25rem }
+#dot:after { content:''; width: .7rem; height: .7rem; border-radius: 50%; background: white }
+#dot[data-point="1"] { left: 20%; top: 20% }
+#dot[data-point="2"] { left: 80%; top: 20% }
+#dot[data-point="3"] { left: 80%; top: 80% }
+#dot[data-point="4"] { left: 20%; top: 80% }
+#dot[data-point="5"] { left: 75%; top: 25% }
+#dot[data-point="6"] { left: 25%; top: 75% }
+#dot[data-point="8"] { left: 25%; top: 25% }
+#dot[data-point="9"] { left: 75%; top: 75% }
+#pace { font: inherit; padding: .45rem; border-radius: .6rem; border: 1px solid var(--border); color: inherit; background: white }
+#methods { min-height: 46px }
+#station > .line:last-child { min-height: 50px }
+#station > .line:first-child .toolbar { width: auto; flex-wrap: nowrap }
+#station > .line:first-child { flex-wrap: nowrap }
+#reading #literal { min-height: 4rem }
+.writing header { position: sticky; top: 0; z-index: 1 }
+@media(max-width:760px) {
+  .writing .brand { display:none }
+  .writing .top { min-height: 65px; padding-block: .5rem }
+  .writing .head-tools { width: 100%; justify-content: space-between; gap: .3rem }
+  .writing #indicator { font-size: .86rem; padding: .3rem }
+  .writing button, #station button { font-size: .97rem; padding: .3rem .45rem }
+  #station { height: calc(100dvh - 68px); grid-template-rows: 55px 62px 4.7rem minmax(206px,1fr) 110px; gap: .25rem }
+  #station h1 { font-size: 1rem; max-width: 40%; line-height: 1.12 }
+  #station .toolbar { gap: .2rem }
+  #station #choices button { font-size: clamp(1rem,4.6vw,1.5rem); padding-bottom: 1rem }
+  #station #guide { font-size: .9rem }
+  #center { width: 2rem; height: 2rem }
+  #methods { min-height: 0 }
+  #station > .line:last-child { display: grid; grid-template-rows: 1fr 1fr }
+  #methods button { flex: 1; font-size: .88rem; line-height: 1.1 }
+  #station #repeat { max-width: 6.5rem; font-size: .88rem; line-height: 1.1 }
+  #station #guide { overflow: auto; max-height: 100% }
+  #draft { font-size: 1.15rem }
+  #draft::placeholder { font-size: .95rem }
+  #editor { gap: .3rem }
+}
+@media(max-width:420px) {
+  .top { gap: .4rem }
+  .top .brand { font-size: 1.1rem }
+  .top .head-tools { gap: .5rem }
+  #station .toolbar button { padding: .35rem }
+  #station > .line:first-child button { font-size: .88rem; padding: .2rem }
+  #station > .line:first-child h1 { font-size: .93rem }
+}

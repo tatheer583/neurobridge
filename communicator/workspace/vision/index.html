@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NeuroBridge · Blink practice</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/vision/practice.css">
+  <script type="module" src="/vision/camera.js"></script>
+</head>
+<body>
+  <template id="en">{{en}}</template>
+  <template id="ur-PK">{{ur-PK}}</template>
+  <header>
+    <div class="wrap top">
+      <div class="brand" dir="ltr"><img src="/assets/mark.svg" alt="" width="42" height="42">NeuroBridge</div>
+      <div class="head-tools">
+        <span id="indicator" role="status"></span>
+        <button class="outlined" id="language" lang="ur-PK">اردو</button>
+        <button class="danger outlined" id="stop" data-copy="stop" hidden></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="setup">
+    <div class="line">
+      <h1 data-copy="title">Blink practice</h1>
+      <button id="manual" class="outlined" data-copy="type"></button>
+    </div>
+    <p data-copy="intro"></p>
+    <section aria-labelledby="heading">
+      <div class="feed">
+        <video id="video" muted playsinline aria-hidden="true" hidden></video>
+        <div id="placeholder">
+          <svg viewBox="0 0 96 64" width="96" height="64" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">
+            <path d="M5 32 Q48 -21 91 32 Q48 85 5 32Z"/><circle cx="48" cy="32" r="16"/><circle cx="48" cy="32" r="6" fill="currentColor"/>
+          </svg>
+          <span data-copy="preview"></span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 id="heading" data-copy="heading"></h2>
+        <div role="status" aria-atomic="true">
+          <p id="instruction"></p>
+          <p id="progress"></p>
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="start" data-copy="enable"></button>
+          <button class="outlined" id="calibrate" data-copy="calibrate" disabled></button>
+          <button class="outlined" id="look" data-copy="look" disabled></button>
+          <button class="primary" id="scan" data-copy="scan" hidden></button>
+        </div>
+      </div>
+    </section>
+    <p data-copy="privacy"></p>
+    <a href="/communicate" data-copy="manual"></a>
+  </main>
+  <main id="station" hidden>
+    <div class="line">
+      <h1 id="mode"></h1>
+      <div class="toolbar">
+        <button id="pause" class="outlined" data-copy="pause"></button>
+        <button id="repeat" class="outlined" data-copy="repeat"></button>
+        <button id="exit" class="outlined" data-copy="exit"></button>
+      </div>
+    </div>
+    <div id="editor">
+      <label class="sr" for="draft" data-copy="draft"></label>
+      <textarea id="draft" dir="auto" rows="1" autocomplete="off" spellcheck="false" autocorrect="off" translate="no"></textarea>
+      <div class="toolbar">
+        <button id="undo" class="outlined" data-copy="undo"></button>
+        <button id="show" class="secondary" data-copy="show"></button>
+      </div>
+    </div>
+    <div id="guide" role="status" aria-atomic="true"></div>
+    <div id="field" dir="ltr">
+      <div id="dot" hidden></div>
+      <div id="choices"></div>
+      <div id="center" hidden>+</div>
+    </div>
+    <div class="line">
+      <div class="toolbar" id="methods">
+        <button id="dwell" class="primary" data-copy="dwell"></button>
+        <button id="aim" class="outlined" data-copy="aim"></button>
+        <button id="cycle" class="outlined" data-copy="scan"></button>
+      </div>
+      <label id="timing"><span data-copy="speed"></span>
+        <select id="pace"><option>1.2</option><option selected>1.8</option><option>2.5</option><option>4</option></select>
+      </label>
+    </div>
+  </main>
+  <dialog id="reading" aria-labelledby="literal">
+    <button class="primary" id="close" data-copy="exit"></button>
+    <p id="literal" dir="auto" translate="no"></p>
+  </dialog>
+</body>
+</html>

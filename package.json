@@ -1,10 +1,13 @@
 {
   "name": "neurobridge-browser-checks",
   "private": true,
+  "type": "module",
   "scripts": {
-    "test": "node tests/browser.cjs && node tests/workspace.cjs"
+    "test": "node --test tests/blink.test.mjs tests/gaze.test.mjs && node tests/browser.cjs && node tests/workspace.cjs",
+    "test:vision": "node tests/vision.cjs"
   },
   "devDependencies": {
+    "@mediapipe/tasks-vision": "0.10.21",
     "axe-core": "4.12.1",
     "playwright-core": "1.66.0"
   }

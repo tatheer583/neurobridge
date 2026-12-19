@@ -1,0 +1,186 @@
+{
+  "als_p300": {
+    "roots": [
+      "NEMAR/nm000169/sourcedata",
+      "MNE-bnci-data/~bci/database/008-2014"
+    ],
+    "source": "nm000169/sourcedata/sourcedata_provenance.json",
+    "files": {
+      "A01.mat": "cdf9bca4f48c61ee9c9ba998382a4e84392918c9dbc5a43f45ee0052614e25bd",
+      "A02.mat": "0023ee04e4a113231c125bcfdf59780ed95d858a5e5c0bc993701eb6c9652894",
+      "A03.mat": "820287459d83e5512e3ac00cdb25d1806b26518daba14281c61983b230f9dd9f",
+      "A04.mat": "65b14803eb38fda4910cca1103e4b527be1624155f106fe8083861bbf3e644e3",
+      "A05.mat": "d372ae2c39ece0c8dded986307e70ebb7f4bdf2c5c2fa2382c8ba489fb59f200",
+      "A06.mat": "8320e78fb0d73baa03857c4976a4b4d8e605b1c9a7a4cf2e5e80e1bb6fd30337",
+      "A07.mat": "444d9da58332f58e89e7cdd39f9d9e7b0cb8ee4fd01ce03ef3ce57e53068f47c",
+      "A08.mat": "7b5d249058dcac4ad477ea8591256d51c19df384551eba82b6c88e3ae6333571"
+    },
+    "additional": {}
+  },
+  "bnci2014_009_p300": {
+    "roots": [
+      "NEMAR/nm000188/sourcedata",
+      "MNE-bnci-data/~bci/database/009-2014"
+    ],
+    "source": "nm000188/sourcedata/sourcedata_provenance.json",
+    "files": {
+      "A01S.mat": "beddf78f1834ddef15553e32c9d18c46bc9b3fd244ef3a8e2fe362066dfb027d",
+      "A02S.mat": "d6b40d723b90bb9a71127be66d7c3f66a13861cacafdb7c45efbcb8fcf9a726e",
+      "A03S.mat": "a19b5a0e1e59e2aea04c6d21ad19b6cf11f7eb2074dd59617bb9effd5b30d212",
+      "A04S.mat": "3958a8fcfc65255629640a89dcd17cd8f374a8d9df2c6c7b807bfb5fae256419",
+      "A05S.mat": "46f42354ec901ea24a3a5f5a7755af7e3bedc5b3f1ac5d0094f6874f9132e53c"
+    },
+    "additional": {
+      "A06S.mat": "fb8045eae01d52bff6c0d9eff3233992e579fd12d4253ea3bbb5a1e64ea19081",
+      "A07S.mat": "d21a920cf252e68fb02153afbfcc6114df50d5c8b082ae48317473776866fd4d",
+      "A08S.mat": "c1e9716f0c48cc78b59892a2ca6e707f66ce8c054da499f43298768e5270074b",
+      "A09S.mat": "c760087eac882541b2a67fc7d0a2cd698eb9ee469687c8fa2e59ed3d10ba4d48",
+      "A10S.mat": "22361acbc546e7f0f1ef7af7789088068df1bb37bd51f00b4786975c544ddc5e"
+    }
+  },
+  "bciciv_2a": {
+    "roots": [
+      "NEMAR/nm000139/sourcedata",
+      "MNE-bnci-data/~bci/database/001-2014"
+    ],
+    "source": "nm000139/sourcedata/sourcedata_provenance.json",
+    "files": {
+      "A01E.mat": "53d415f39c3d7b0c88b894d7b08d99bcdfe855ede63831d3691af1a45607fb62",
+      "A01T.mat": "054f02e70cf9c4ada1517e9b9864f45407939c1062c6793516585c6f511d0325",
+      "A02E.mat": "d63c454005d3a9b41d8440629482e855afc823339bdd0b5721842a7ee9cc7b12",
+      "A02T.mat": "5ddd5cb520b1692c3ba1363f48d98f58f0e46f3699ee50d749947950fc39db27",
+      "A03E.mat": "d4229267ec7624fa8bd3af5cbebac17f415f7c722de6cb676748f8cb3b717d97",
+      "A03T.mat": "7e731ee8b681d5da6ecb11ae1d4e64b1653c7f15aad5d6b7620b25ce53141e80",
+      "A04E.mat": "81916dff2c12997974ba50ffc311da006ea66e525010d010765f0047e771c86a",
+      "A04T.mat": "15850d81b95fc88cc8b9589eb9b713d49fa071e28adaf32d675b3eaa30591d6e",
+      "A05E.mat": "8b357470865610c28b2f1d351beac247a56a856f02b2859d650736eb2ef77808",
+      "A05T.mat": "77387d3b669f4ed9a7c1dac4dcba4c2c40c8910bae20fb961bb7cf5a94912950",
+      "A06E.mat": "bf67a40621b74b6af7a986c2f6edfff7fc2bbbca237aadd07b575893032998d1",
+      "A06T.mat": "4dc3be1b0d60279134d1220323c73c68cf73799339a7fb224087a3c560a9a7e2",
+      "A07E.mat": "b9aaec73dcee002fab84ee98e938039a67bf6a3cbf4fc86d5d8df198cfe4c323",
+      "A07T.mat": "43b6bbef0be78f0ac2b66cb2d9679091f1f5b7f0a5d4ebef73d2c7cc8e11aa96",
+      "A08E.mat": "0eedbd89790c7d621c8eef68065ddecf80d437bbbcf60321d9253e2305f294f7",
+      "A08T.mat": "7a4b3bd602d5bc307d3f4527fca2cf076659e94aca584dd64f6286fd413a82f2",
+      "A09E.mat": "5d79649a42df9d51215def8ffbdaf1c3f76c54b88b9bbaae721e8c6fd972cc36",
+      "A09T.mat": "b28d8a262c779c8cad9cc80ee6aa9c5691cfa6617c03befe490a090347ebd15c"
+    },
+    "additional": {}
+  },
+  "nakanishi2015_ssvep": {
+    "roots": [
+      "NEMAR/nm000118/sourcedata",
+      "MNE-nakanishi-data/mnakanishi/12JFPM_SSVEP/raw/master/data"
+    ],
+    "source": "nm000118/sourcedata/sourcedata_provenance.json",
+    "files": {
+      "s1.mat": "dea3eecb45cf9295e41b1eb1dfca0d63febf3537a0e35f5036aba5cde661c9e5",
+      "s2.mat": "d36e829c2e2d28f650ee424b0558db41f9db5236146700197395b01eef1bb4b4",
+      "s3.mat": "60be5572f58c83aba05312003847bcab9c3d7004f888ed74685d5b61c1aabf0d",
+      "s4.mat": "bbeaca8d516c9a958d4eac30211b771d30ead1404707744e77e226a08c45204e",
+      "s5.mat": "ae516f18fb3c40f953a3e46e338f0d28a4bcdc79e63b5ff688f46db16729e501",
+      "s6.mat": "647cd71eaac5085725024a65105fad1629c7c2bd8a478784999b767c5f40b589",
+      "s7.mat": "858e094341c9be47e133dcfdee3ecd4d216ee3de1812832115c7b231cfff0b64",
+      "s8.mat": "7a2ef2dfbedda89ec22a32b1f20083c9fd44ff6b2dfa298389985faf831f983f",
+      "s9.mat": "03349983da36e4c619a44998453db5bfb7ca067dbee63e7b98050558dcb23396"
+    },
+    "additional": {}
+  },
+  "kalunga2016_ssvep": {
+    "roots": [
+      "NEMAR/nm000123/sourcedata",
+      "MNE-ssvepexo-data/zenodo/2392979"
+    ],
+    "source": "nm000123/sourcedata/sourcedata_provenance.json",
+    "files": {
+      "subject01_run1_raw.fif": "462390c675d80876d2c368a4f2d5a6813818506d530a0b45b018e876137084f3",
+      "subject01_run2_raw.fif": "9727f0bde4376ec4b93ec8a9380d402eaf2d94a6d9e79776a50b9e6d00a68254",
+      "subject02_run1_raw.fif": "937398687e04ac735aa7d1c26d715d3a675fc98a53ce6df4ce1baaa5d2ea831b",
+      "subject02_run2_raw.fif": "c6e21fb964a69d5c05d5b140e047166cec0054219b862d94e6cc9a06e88c33fe",
+      "subject03_run1_raw.fif": "86ab7f5e8329c028ff247bb55413c600facec3f7bd6f6544d1bef351f484e9d3",
+      "subject03_run2_raw.fif": "05def819099add6e0a3c1f3ff4d27e6dd3dcf79cfc257d99816f01bff9c16371",
+      "subject04_run1_raw.fif": "0b62acb6716f9f56880391a2b2b58f262e6c80a31719d11f9b0012bfdf164d94",
+      "subject04_run2_raw.fif": "cb9013ee0eb75837bdfc5840070130c6e34345b333517243359201eadb8baffc"
+    },
+    "additional": {
+      "subject05_run1_raw.fif": "ce682ca6aedb88a61154f7ef0233ba27ccf59d6c87d58d37cd6bd240743a4bfd",
+      "subject05_run2_raw.fif": "99ca9e3a9026bd2d2fed57c3d4a36780bc44fcefbe047cf183346db3331b1750",
+      "subject06_run1_raw.fif": "b2e66e124b9b796f5e24bed990d28841c7a0ab8149737af82a8ff953318179ec",
+      "subject06_run2_raw.fif": "7022c4ef4650c05e9a04783118dd7e40d9ad022e598a15ae2566298620e6ee8f",
+      "subject07_run1_raw.fif": "199c5ab96fb6830daf637c67a85abb5bfa9c3fdf2e7c5600d9a0ff9a6483c100",
+      "subject07_run2_raw.fif": "21b4d5d08f82494f54451124859fd6a7f0bc2fcd1f3428f6a48c3576864a21db",
+      "subject07_run3_raw.fif": "d8a902974b8c38d2905e1ca6b8ed6befd7d474c3bcc48d383d9a692a69508c22",
+      "subject08_run1_raw.fif": "22047d563a3d14458da1d097133e90774bd11a33610bbce5484f3c9520c54e9a",
+      "subject08_run2_raw.fif": "7ed774ba1ffb4d532a4661f9ddb925bd7fabff8f4f31f796f0e6f28bcababd78",
+      "subject09_run1_raw.fif": "6702693d029445aa39a0a37adac647ae5ccdff5036ee784e82a6c5b95d3086cb",
+      "subject09_run2_raw.fif": "4fbcc52be99886160ced7d32d4add4c92f4abe2c83e934e3cdd9311a3a31d65e",
+      "subject10_run1_raw.fif": "25c96cf5f24e04cf348be8481a847107e7ff178fc896c2a0285236e53a3b125e",
+      "subject10_run2_raw.fif": "46c401efa32d18740bb81ddfebe1d175df3fa8398c0410461c841aea8f0c2f68",
+      "subject10_run3_raw.fif": "fa9049f0270df97f3caaf10f72145d8f2ad5b04af2e30cceae8c4f5222a472b4",
+      "subject10_run4_raw.fif": "e9a7ab3c54ab1f23314b8d20214984747ff54842ce29482cdddf1fc3ad491da4",
+      "subject11_run1_raw.fif": "239688db2cde8627edf207a5fb83a39c6891424f1ce5b50ce1220ea94040ffda",
+      "subject11_run2_raw.fif": "17dbfdf278d9f4ea97496e3e6fd1c43521a21ae0ca9dcc7453a8ee8051730cb9",
+      "subject12_run1_raw.fif": "e864605256819ca15ef57bdd3f0071fc5103952007bb5066bc0bb1f8876a26c8",
+      "subject12_run2_raw.fif": "29b8edad256d6fa02769c1f4919970c543ffbbb83fac491a2ec15935e274a37a",
+      "subject12_run3_raw.fif": "55d3f197b4aff6c1f96b1f1d7bc54f7eb0d18b89b66dd7b58acaf2ca48489e01",
+      "subject12_run4_raw.fif": "5f92d56007b4b9c9bc4e20486d39d84c8ef43c0de8e827ee452b4788481296eb",
+      "subject12_run5_raw.fif": "f3272b17761df094a2454faaf9eed3a4c760c3128a49b367e0f5bc5613464e02"
+    }
+  },
+  "physionet_mi": {
+    "roots": [
+      "MNE-eegbci-data/files/eegmmidb/1.0.0"
+    ],
+    "source": "https://physionet.org/files/eegmmidb/1.0.0/SHA256SUMS.txt",
+    "files": {
+      "S001/S001R01.edf": "4743b736131a7e147c150e8b37711029b6cda5e356c4b3e8261a03cdcaaf8b0c",
+      "S001/S001R02.edf": "31a95e0a880e6c3d89960d9d62c144f24cc4e9f5d7e93c7f864ef61cd49e847e",
+      "S001/S001R04.edf": "3d161f88e1c00632585287d2ce584c2bc0f08862438eb255ea8723e00fac693d",
+      "S001/S001R06.edf": "5369364f2c4e81ca141679d6dd2ba6ece61c7eb53d7fae31241b308876e1b6b3",
+      "S001/S001R08.edf": "358fb5189220725141968ae285fbe9e3f36210b834ffba71d940af308e3aca68",
+      "S001/S001R10.edf": "20de1c7746c2349d16bda5e9f1b0ac7b7ad1581102a2e30dd2ac422696f62fb1",
+      "S001/S001R12.edf": "2b281c9b687b4c4176e83251d74743721f2d6ebd76656a972a3b9c44d9d88cd5",
+      "S001/S001R14.edf": "2110c48e3106898e3dbca47e39b330637afd3d3b8bc2da3ba1e44f4ac1118137",
+      "S002/S002R01.edf": "d542689b31c977838f20b1a2062865b98ecf10a7e9702f56f101000d47f2ec68",
+      "S002/S002R02.edf": "666a9299341ece77522df050b1ddd128179a540548d82642ba975a65b4f6d84e",
+      "S002/S002R04.edf": "fcd37831378c411d50c223d97ffbc00949be2271d093f1d8e56bbe7c02bd1539",
+      "S002/S002R06.edf": "08b07a8495a51ddca66a91fcc1275651f2d3e6b0a7a56711f06769b4ecbb8d53",
+      "S002/S002R08.edf": "02d64941f6bcd1635bc7dd187a9553331b73933e9771f4e7c59249dfc5632c5a",
+      "S002/S002R10.edf": "817961f28a7acfebc45c664f1a9e40dcf4a8e1e1e51dc089062d7e3e2cef44e9",
+      "S002/S002R12.edf": "a3d166b23375942a5ccf352924f7766f0ca9cfd1bac7951175e710d978f5239f",
+      "S002/S002R14.edf": "21e20c72ae3f52cc95f6fd6d4b5b958e28fc85bc0d3886f494de97a82c2aa24d",
+      "S003/S003R01.edf": "2af68afa8d4f158a7ae7f3903b66f0947925880639b7a8b5b6bb13b0c6c50f96",
+      "S003/S003R02.edf": "41044fea497e05650c4b1f4009011b44a50a6cefd55d5afa9e1d1b7988afd6e5",
+      "S003/S003R04.edf": "7d0732eea963488a53153835524e55c2b68220b0a0c7c5be99e535a9f5367e7f",
+      "S003/S003R06.edf": "8d48a46397416bbea19eb6b97474aaade72029364231202295bbda805ed79c97",
+      "S003/S003R08.edf": "0f50978bb972e693b8c758a9223a2d9fa35c7f117226391090bcc32a83ce765d",
+      "S003/S003R10.edf": "99429f0075f59216a10b75eea4029a7ded7bccec34d17100b08a55770cf1f014",
+      "S003/S003R12.edf": "bbf7137bfa7905724741e95359fa090439d4422c07bdba16c792acb09ebd6421",
+      "S003/S003R14.edf": "c80a7a0fab93074cdead76450b49ba8d27b7183f1baa406daf5207d2c1825194",
+      "S004/S004R01.edf": "23e9645f492488d2376ac3a606d177043efc6e5fb00281c2d6648e4b06a6ce62",
+      "S004/S004R02.edf": "32134f3ce7056fd6487855552636b8f93ea2d67631ef1da6f6474eda6040162f",
+      "S004/S004R04.edf": "c9ddf0294961f0b877192a2479802b9c6c88403682a17b5ad679fd6485aa6f59",
+      "S004/S004R06.edf": "2d9afd10462b0dc93c07e605ce6dd49ddf42c856c843a18a8236cbf08c9af7fa",
+      "S004/S004R08.edf": "1ab5909b183413283a7ea76e35311a68a4688558f0044b9faab3987291cbdb92",
+      "S004/S004R10.edf": "8f8034251a5bc4bf8dd8ecc1869da6ffd9e61bb9d9f8a4ae0df9003d72d40e9f",
+      "S004/S004R12.edf": "c44b7be0464d86be4d460ec66432869b7b3e8dcaa2067af02d6e772abf5c11de",
+      "S004/S004R14.edf": "06a3c88276f1db76214f8b1068878add45b22836327fe6b95d0231d415cce752",
+      "S005/S005R01.edf": "f84f58d7d96bce1700af8b2c9e333d66e4b2183e34b3ed5634840fff37845af0",
+      "S005/S005R02.edf": "bdb498c613cd048a889899282e8f5491c23a76731f3c2be11800362b7bbcb836",
+      "S005/S005R04.edf": "956d0857b17b040955fee9b2384f818f85bfb02248c387d9aa7930c42934ca0c",
+      "S005/S005R06.edf": "07260f0bc56394b88fc506823779ebaf9e0b6ab6286608b010900155a4d206dc",
+      "S005/S005R08.edf": "eeed6c328ee256dd2c20d1808e05819bed4ce56b8de1c57914ded00565b6b7bc",
+      "S005/S005R10.edf": "a5721f5a8229799b6323e26f5f2fa149c121ff87d4ba73b30fe9280602aee140",
+      "S005/S005R12.edf": "dfaf07c8ecc583b07363485596258e66a75fb33169496c62918c6dd0803814ce",
+      "S005/S005R14.edf": "77d5b9b1f03074e96c0e42234f57363272fa90501661cbe038bd387f3ce922e0",
+      "S006/S006R01.edf": "bfe32b925fdd469c90ce6913f7409cf85e4492b40d36c77b83511592d6e4c647",
+      "S006/S006R02.edf": "f114ee8be3445ff48c78422d4cc7b6b68ab83d79f06cb47634b1710796aeda4f",
+      "S006/S006R04.edf": "4bd532bb728e1f2ed2afc0a5c162830a07465b6a4a58e105d1316c6ff1921f3b",
+      "S006/S006R06.edf": "fc5e1cc21df8b1de6a63fe1a063db27d14ac882d6105057c9d4f924365730a4d",
+      "S006/S006R08.edf": "006e55ec16590f5f5b9230ac53a2f8fd0660960fa7b4b512ff61f8f7e2f8714e",
+      "S006/S006R10.edf": "d4a1d432d4c703decce7f7ce0a6d7c05a030fd19f562fe2be52d4c581ca24365",
+      "S006/S006R12.edf": "296b5cb14549098dc55ee047cc9ff63faccf480e432b94797ff73cc7209b7353",
+      "S006/S006R14.edf": "4fb5946ed7a29268af9b1770db80d4c6a3dbeacab4be573b6da9c095b8a5e68b"
+    },
+    "additional": {}
+  }
+}

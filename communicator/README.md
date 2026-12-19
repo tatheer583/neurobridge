@@ -1,5 +1,7 @@
 # Communication tools
 
+The optional [eye keyboard](../docs/phase-4.md) opens in a separate tab at [Eye typing](http://127.0.0.1:8010/vision). It uses a separate draft. Camera permission applies only to that page. The manual workspace below continues to work without vision assets.
+
 ## Communication workspace
 
 From the repository root, run `uv run --no-sync neurobridge assist` in the installed research environment. Open [Communicate](http://127.0.0.1:8010/communicate). The workspace starts on loopback only. Use Ctrl+C in that terminal to stop it.

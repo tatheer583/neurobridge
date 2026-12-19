@@ -42,6 +42,24 @@ def test_manual_shell_is_self_contained():
         assert asset.headers["cache-control"] == "no-store"
 
 
+def test_vision_is_an_isolated_read_only_practice_page(monkeypatch):
+    page = client.get("/vision")
+    assert page.status_code == 200
+    assert "{{en}}" not in page.text and "مجھے وقفہ چاہیے" in page.text
+    for name in ("camera.js", "writer.js", "blink.js", "calibration.js", "gaze.js", "practice.css"):
+        assert client.get(f"/vision/{name}").status_code == 200
+    assert "camera=(self)" in page.headers["permissions-policy"]
+    assert "microphone=()" in page.headers["permissions-policy"]
+    assert "connect-src 'none'" in page.headers["content-security-policy"]
+    assert "camera=()" in client.get("/board").headers["permissions-policy"]
+    assert client.get("/vision/app.py").status_code == 404
+    assert client.post("/vision").status_code == 405
+    assert client.post("/vision/camera.js").status_code == 405
+    assert client.get("/vision/landmarks.worker.js").status_code == 200
+    monkeypatch.setattr("communicator.assist.vision.verified", lambda name: False)
+    assert client.get("/vision/face_landmarker.task").status_code == 503
+
+
 def test_capabilities_are_explicit_and_assets_are_read_only():
     data = client.get("/api/v2/capabilities").json()
     assert data["input"] == ["typing", "pointer", "switch_scan"]
