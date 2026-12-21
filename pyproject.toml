@@ -15,6 +15,7 @@ dependencies = [
     "moabb>=1.1",
     "pyriemann>=0.6",
     "torch>=2.3",
+    "torchaudio>=2.11",
     "braindecode>=0.8.1",
     "pydantic>=2.7",
     "pyyaml>=6.0",
@@ -84,6 +85,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
