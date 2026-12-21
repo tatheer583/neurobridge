@@ -1,0 +1,20 @@
+{
+  "dataset_id": "bigp3bci_physionet",
+  "name": "bigP3BCI v1.0.0, Study B participant B_01 session SE001",
+  "platform": "PhysioNet",
+  "source_url": "https://physionet.org/content/bigp3bci/1.0.0/",
+  "doi": "10.13026/0byy-ry86",
+  "paradigm": "p300",
+  "population": "Study B starter subset",
+  "n_subjects": 1,
+  "n_sessions": 1,
+  "sampling_rate_hz": 256,
+  "mains_freq_hz": 60,
+  "n_eeg_channels": 16,
+  "estimated_size_mb": 60,
+  "starter_recommended": false,
+  "storage_note": "Run neurobridge data bigp3 --fetch for this nine-recording subset.",
+  "citation": "Mainsah, Fleeting, Balmat, Sellers and Collins (2025). bigP3BCI v1.0.0. PhysioNet.",
+  "license": "CC BY 4.0",
+  "role": "Offline checkerboard speller evaluation with the original train/test split"
+}

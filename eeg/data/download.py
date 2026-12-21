@@ -64,6 +64,19 @@ def audit_cache(root: Path, plan: dict, expanded: bool) -> dict:
     return results
 
 
+@app.command("bigp3")
+def bigp3(
+    fetch: bool = typer.Option(False, "--fetch", help="Download missing files from PhysioNet."),
+) -> None:
+    """Verify and inspect the Study B starter session. Use --fetch for first setup."""
+    from eeg.data.bigp3 import inspect_session
+
+    try:
+        inspect_session(fetch)
+    except FileNotFoundError as error:
+        raise typer.BadParameter("Session incomplete. Run data bigp3 --fetch.") from error
+
+
 @app.command("verify")
 def verify_cache(
     expanded: bool = typer.Option(False, "--expanded", help="Include all BNCI 009 and Kalunga runs."),
@@ -177,6 +190,11 @@ def download_dataset(
         if dataset not in registry:
             console.print(f"[red]Unknown dataset '{dataset}'. Run `neurobridge-data list`.[/red]")
             raise typer.Exit(code=1)
+        if dataset == "bigp3bci_physionet":
+            if subjects and subjects.strip() not in {"1", "1-1"}:
+                raise typer.BadParameter("Only B_01 is available in this subset")
+            bigp3(fetch=True)
+            return
         plan = [(dataset, subjects)]
     else:
         console.print("[red]Specify --dataset <id>, --starter, or --multi-platform.[/red]")
@@ -232,6 +250,11 @@ def inspect_dataset(
 
     mne.set_config("MNE_DATA", str(data_dir), set_env=True)
     meta = registry[dataset]
+    if dataset == "bigp3bci_physionet":
+        if subject != 1:
+            raise typer.BadParameter("Only B_01 is available in this subset")
+        bigp3(fetch=False)
+        return
     ds = instantiate_moabb_dataset(meta)
     sessions = ds.get_data(subjects=[subject])[subject]
 

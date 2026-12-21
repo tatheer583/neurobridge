@@ -69,3 +69,5 @@ uv run python -I tests/check_wheel.py dist
 The [Chrome interaction checks](communicator/README.md#browser-integration-test) run separately from pytest.
 
 Code is distributed under the [MIT license](LICENSE). Dataset terms apply separately.
+
+For a reproducible EEG spelling example, [download and replay a complete checkerboard session](datasets/README.md#reproduce-a-checkerboard-spelling-session).

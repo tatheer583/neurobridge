@@ -111,3 +111,17 @@ checks its own class and flash ordering separately.
 1. Place raw files in a local (git-ignored) folder (`datasets/raw/`).
 2. Create a metadata sidecar in `metadata/` following the schema above.
 3. Document provenance: public dataset name + DOI/license, or your IRB-approved collection protocol.
+
+## Reproduce a checkerboard spelling session
+
+The [bigP3BCI v1.0.0 release](https://physionet.org/content/bigp3bci/1.0.0/) by Mainsah, Fleeting, Balmat, Sellers and Collins is distributed under CC BY 4.0. The local starter collection contains every EDF from Study B, participant B_01, session SE001. Nine recordings occupy 57,994,150 bytes. The fetch command also downloads the authors’ README and license and verifies every file against pinned release checksums.
+
+From a source checkout with the research environment installed:
+
+~~~sh
+uv run --no-sync neurobridge data bigp3 --fetch
+uv run --no-sync neurobridge data bigp3
+uv run --no-sync python -m experiments.bigp3_flash_baseline
+~~~
+
+The decoder fits shrinkage LDA on 4,500 flashes in six calibration runs. Inputs are the 16 EEG channels, averaged in ten bins over 625 ms after each flash and centered on the preceding 125 ms. On the three held-out runs, flash ROC AUC was 0.932, 0.911 and 0.898. Averaging the decoder scores over flashes containing each grid cell recovered 3/3, 4/4 and 3/3 prompted characters respectively. This offline result uses all repetitions and one participant in one session. Accuracy with new users, fewer repetitions and live timing requires separate evaluation.

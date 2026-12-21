@@ -53,6 +53,7 @@ exclude = ["models/checkpoints", "**/__pycache__"]
 
 # Ship only reviewed reference artifacts. Never collect a user's research folder.
 [tool.hatch.build.targets.wheel.force-include]
+"datasets/metadata/bigp3bci_physionet.json" = "eeg/_assets/datasets/metadata/bigp3bci_physionet.json"
 "datasets/metadata/aac_corpora.json" = "eeg/_assets/datasets/metadata/aac_corpora.json"
 "datasets/metadata/als_p300.json" = "eeg/_assets/datasets/metadata/als_p300.json"
 "datasets/metadata/bciciv_2a.json" = "eeg/_assets/datasets/metadata/bciciv_2a.json"

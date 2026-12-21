@@ -42,6 +42,7 @@ The numbered phases below describe the earlier EEG research track. Its completio
 - [x] Run `EXP-02` Suite A (AAC) vs. Suite B (OOV Agency Stress Test) benchmark (`p = 0.0078`, `r = -1.0` on ALS cohort)
 
 ## Phase 6 — Validation, Hardware & Publication
+- [x] [Paired EXP-02 character error comparisons across both decoders and suites](../experiments/reports/phase6-policy-analysis.md) with exact signed-rank tests and Holm adjustment
 - [ ] Full statistical analysis (Wilcoxon / Friedman + Holm–Bonferroni, bootstrap CIs, ALS subgroup tables)
 - [ ] Manuscript draft targeting *IEEE TNSRE* or *Journal of Neural Engineering* (`experiments/reports/`)
 - [ ] Optional live EEG hardware integration via BrainFlow/LSL (`hardware/integration/`) after IRB & [`docs/safety.md`](safety.md) sign-off
